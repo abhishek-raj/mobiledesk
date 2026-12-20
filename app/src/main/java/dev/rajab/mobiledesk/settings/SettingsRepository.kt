@@ -22,6 +22,7 @@ class SettingsRepository(private val preferences: SharedPreferences) {
             putBoolean(KEY_NATURAL_SCROLL, settings.naturalScroll)
             putFloat(KEY_BROWSER_FRACTION, settings.browserFraction)
             putBoolean(KEY_FUNCTION_KEYS, settings.functionKeys)
+            putBoolean(KEY_KEEP_SCREEN_ON, settings.keepScreenOn)
             putString(KEY_LAYOUT, settings.layout.name)
             putString(KEY_LAYOUT_WITH_KEYBOARD, settings.layoutWithKeyboard.name)
             // From before extensions could be switched off in their own list.
@@ -42,6 +43,7 @@ class SettingsRepository(private val preferences: SharedPreferences) {
             naturalScroll = preferences.getBoolean(KEY_NATURAL_SCROLL, defaults.naturalScroll),
             browserFraction = preferences.getFloat(KEY_BROWSER_FRACTION, defaults.browserFraction),
             functionKeys = preferences.getBoolean(KEY_FUNCTION_KEYS, defaults.functionKeys),
+            keepScreenOn = preferences.getBoolean(KEY_KEEP_SCREEN_ON, defaults.keepScreenOn),
             layout = layout(KEY_LAYOUT) ?: defaults.layout,
             layoutWithKeyboard = layout(KEY_LAYOUT_WITH_KEYBOARD) ?: defaults.layoutWithKeyboard,
         ).sanitized()
@@ -58,6 +60,7 @@ class SettingsRepository(private val preferences: SharedPreferences) {
         const val KEY_NATURAL_SCROLL = "natural_scroll"
         const val KEY_BROWSER_FRACTION = "browser_fraction"
         const val KEY_FUNCTION_KEYS = "function_keys"
+        const val KEY_KEEP_SCREEN_ON = "keep_screen_on"
         const val KEY_LAYOUT = "layout"
         const val KEY_LAYOUT_WITH_KEYBOARD = "layout_with_keyboard"
         const val KEY_AD_BLOCKER = "ad_blocker"

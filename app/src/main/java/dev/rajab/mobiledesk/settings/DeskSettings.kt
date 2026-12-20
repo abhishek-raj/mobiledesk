@@ -64,6 +64,8 @@ data class DeskSettings(
     val browserFraction: Float = 0.5f,
     /** The F1-F12 row above the keyboard. */
     val functionKeys: Boolean = false,
+    /** The phone's screen stays on while MobileDesk is shown. */
+    val keepScreenOn: Boolean = true,
     /** The layout chosen without a hardware keyboard. */
     val layout: DeskLayout = DeskLayout.FULL,
     /** The layout chosen while a hardware keyboard is connected: the on-screen one is not needed. */

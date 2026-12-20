@@ -10,6 +10,7 @@ import dev.rajab.mobiledesk.screen.WindowInput
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import org.json.JSONObject
 import org.mozilla.geckoview.GeckoResult
 import org.mozilla.geckoview.GeckoRuntime
 import org.mozilla.geckoview.GeckoSession
@@ -62,6 +63,10 @@ class TabbedWindow(
         fun saveUrl(url: String, referrer: String?)
 
         fun zoomFor(site: String): Float
+
+        val places: Places
+
+        fun onPlacesRequest(request: JSONObject): GeckoResult<Any>
 
         fun setZoom(site: String, zoom: Float)
     }
@@ -286,6 +291,17 @@ class TabbedWindow(
 
     override fun setZoom(site: String, zoom: Float) = controller.setZoom(site, zoom)
 
+    override val places: Places get() = controller.places
+
+    override fun onPlacesRequest(request: JSONObject): GeckoResult<Any> = controller.onPlacesRequest(request)
+
+    /** Shows the browser's page [name] (bookmarks, history): the tab already showing it, or a new one. */
+    fun openOwnPage(name: String) {
+        val url = BrowserHome.page(name) ?: return
+        val index = tabList.tabs.indexOfFirst { it.page.value.url.substringBefore('#').substringBefore('?') == url }
+        if (index >= 0) selectTab(index) else newTab(url)
+    }
+
     override fun onCopied(text: String) = controller.clipboard.onCopiedInPage(text)
 
     override fun onPointerIconChange(tab: BrowserSession) {
@@ -296,8 +312,11 @@ class TabbedWindow(
         if (tabList.indexOf(tab) >= 0) closeTab(tab)
     }
 
-    /** The built-in extension was installed: every tab takes its requests. */
-    fun attach(extension: WebExtension) = tabList.tabs.forEach { it.attach(extension) }
+    /** The built-in extension was installed: every tab takes its requests, and gets its home page. */
+    fun attach(extension: WebExtension) = tabList.tabs.forEach {
+        it.attach(extension)
+        it.upgradeHome()
+    }
 
     /** An extension is installed and on: every tab follows its toolbar buttons. */
     fun attachExtension(extension: WebExtension) = tabList.tabs.forEach { it.attachExtension(extension) }

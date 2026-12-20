@@ -141,6 +141,9 @@ fun SettingsDialog(
                 SwitchRow(stringResource(R.string.settings_function_keys), settings.functionKeys) { checked ->
                     onChange { it.copy(functionKeys = checked) }
                 }
+                SwitchRow(stringResource(R.string.settings_keep_screen_on), settings.keepScreenOn) { checked ->
+                    onChange { it.copy(keepScreenOn = checked) }
+                }
 
                 HorizontalDivider()
                 extensionsSection()

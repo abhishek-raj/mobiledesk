@@ -31,6 +31,15 @@ function keys and arrows, so desktop sites and their shortcuts work as on a comp
   Options (in a tab), Remove (after asking), "Get extensions" and "Check for updates"
   (also done by itself once a day). uBlock Origin comes preinstalled as the ad blocker;
   it can be turned off or removed like any other, and stays removed.
+- **Bookmarks and history**: Ctrl+D or the star beside the address bookmarks the page (filled
+  while it is bookmarked) or removes it. The library button next to it, Ctrl+Shift+O and Ctrl+H
+  open the bookmarks and history pages: search, open (middle- or Ctrl+click for a new tab),
+  edit a bookmark's name, address and folder (one level), delete; import and export bookmarks
+  files as Firefox and Chrome write them (`bookmarks.html`), through Android's file picker.
+  History is grouped by day, with delete and "clear last hour / today / all"; 90 days are
+  kept, and visited links show as visited. Typing in the address bar lists matching
+  bookmarks and history (most visited and recent first; ↓ ↑ Enter, or click). New tabs show
+  top sites and recent bookmarks.
 - **Links from other apps**: MobileDesk is a browser Android can offer for web links and set
   as the default (⚙ → "Set as default browser"). A link, shared link or text, a web search or
   "Search with MobileDesk" on selected text opens in a new tab of the window shown, also on a
@@ -70,7 +79,8 @@ function keys and arrows, so desktop sites and their shortcuts work as on a comp
   brings the pad and keyboard back, and touching the page still taps, scrolls and
   right-clicks). The choice is kept; with a hardware keyboard connected there is a separate
   choice, Pad only at first. Pages see the browser's new size at once. With the keyboard, the
-  browser takes half the screen by default; settings change that between 30% and 75%. The ⚙
+  browser takes half the screen by default; settings change that between 30% and 75%. The screen stays on while
+  MobileDesk is shown (a setting turns that off). The ⚙
   button on the pad opens the settings.
 
 ## How it works
@@ -92,11 +102,18 @@ and key events with their meta state to the focused view. The browser's own shor
 handled before the page sees the key. The window never takes Android's input focus, so
 Android's keyboard never opens.
 
+The browser's own pages (new tab, bookmarks, history) are HTML pages in the built-in
+extension (`assets/mobiledesk/extension/pages`), so they work like any page with the pointer
+and keyboard; they ask the app for bookmarks and history over the extension's native
+messaging, which only they may use for that. Bookmarks and history are in a small SQLite
+database (`Places`), read and written on a background thread; Gecko's history delegate
+records top-level visits to http(s) pages (no redirects or errors) and answers `:visited`.
+
 Code layout (`app/src/main/java/dev/rajab/mobiledesk`):
 
 | Package | What |
 |---|---|
-| `browser/` | GeckoView runtime, windows, tabs, toolbar, dialogs, downloads, the built-in extension's host side, extensions (install dialogs, toolbar buttons, popups, bundled uBlock Origin) |
+| `browser/` | GeckoView runtime, windows, tabs, toolbar, dialogs, downloads, the built-in extension's host side, extensions (install dialogs, toolbar buttons, popups, bundled uBlock Origin), bookmarks and history (`Places`, address suggestions) |
 | `screen/` | `VirtualScreen` (the virtual display), `WindowInput` (events into a window), `BrowserHost` (which window the phone shows, the desktop size) |
 | `input/` | Pointer pad gestures (touchpad, joystick, trackball), the keyboard layout, sticky modifiers, key repeat |
 | `display/` | Desktop size choice, the pointer and its shapes |

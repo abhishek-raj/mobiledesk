@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -45,6 +46,13 @@ fun DeskScreen(container: AppContainer, version: String) {
         configuration.hardKeyboardHidden == Configuration.HARDKEYBOARDHIDDEN_NO
     val layout = settings.layoutFor(hardwareKeyboard)
     val nextLayout = { container.settingsRepository.update { it.withLayout(hardwareKeyboard, layout.next()) } }
+
+    // Only while MobileDesk's window is on screen, as Android applies it to visible windows only.
+    val rootView = LocalView.current
+    DisposableEffect(rootView, settings.keepScreenOn) {
+        rootView.keepScreenOn = settings.keepScreenOn
+        onDispose { rootView.keepScreenOn = false }
+    }
 
     BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black).safeDrawingPadding()) {
         val browserHeight = layout.browserHeight(

@@ -65,7 +65,9 @@ of anything that does not.
     innerWidth equals screen.width (e.g. 853, not 980), on that page and on a site with a
     `width=device-width` meta viewport alike; pages fit the window with no sideways scrolling.
     Ctrl+plus zooms only the site.
-20. Browser height 70%: the browser grows, the pad shrinks, the keyboard stays whole; the
+20. ⚙ "Keep the screen on": on (default), the phone does not lock while MobileDesk is shown;
+    off, it locks after the usual timeout; the change applies at once.
+    Browser height 70%: the browser grows, the pad shrinks, the keyboard stays whole; the
     screen height pages see follows.
 21. ▾ beside Fn: the keyboard goes, the pad keeps its size and the browser grows into the
     space; the button row is unchanged. ▾ on the pad's row: the whole screen is the browser,
@@ -93,50 +95,78 @@ of anything that does not.
 28. A connected Bluetooth keyboard types and its shortcuts work; a connected mouse points,
     clicks and scrolls on the page.
 
+## Bookmarks and history
+
+29. New tab: the home page shows a search box, then (once you have browsed) top sites and
+    recent bookmarks as tiles with site icons; links to all bookmarks and history.
+30. On a web page, Ctrl+D: the star beside the address fills (blue). Again: it empties. The
+    star is grey on the home page. The library button's menu has the same, plus Bookmarks and
+    History.
+31. Ctrl+Shift+O: the bookmarks page (in a tab; pressing it again goes to that tab). Search
+    filters as you type; click opens; middle-click and Ctrl+click open a new tab. Edit: change
+    the name, address (http(s) only) and folder, Enter saves, Esc cancels. Delete removes it
+    at once and the status line says so.
+32. Export…: Android's "save" picker; the file opens in Firefox on a computer with the same
+    bookmarks and folders. Import… a `bookmarks.html` exported by Firefox or Chrome: "Imported N
+    of M" with their folders (nested ones as "Outer / Inner"); importing again adds none.
+33. Ctrl+H: the history page, grouped Today / Yesterday / dates, each page once a day, newest
+    first. Search filters; × deletes a page; "Clear last hour" / "Clear today" / "Clear all
+    history" ask first, then clear. "Show older" loads older days without repeating entries,
+    also after visiting one page many times (e.g. reload it 400 times, then "Show older"
+    reaches the days before).
+34. Visited links show in the visited colour (e.g. on a search results page, after visiting one).
+    Redirects (e.g. http→https) and error pages do not appear in the history.
+35. Ctrl+L, type part of a visited site's name or address: a list under the address shows
+    matching bookmarks (★) and history, the site you visit most first; ↓/↑ highlight, Enter or a
+    click opens it, Esc closes the list, Enter without a highlight opens what was typed.
+36. Force stop and reopen: bookmarks and history are kept; the home page tiles are back.
+    Ctrl+L then `adb shell input text abc` (or a Bluetooth keyboard): the address shows "abc",
+    each character once; the same in the find bar (Ctrl+F) and a sign-in dialog.
+
 ## Links from other apps
 
-29. ⚙ → "Set as default browser": Android asks; choose MobileDesk. ⚙ then says it is the
+37. ⚙ → "Set as default browser": Android asks; choose MobileDesk. ⚙ then says it is the
     default. A link in another app (e.g. a message) opens in a new, selected tab of the window
     shown; the other tabs stay.
-30. Over adb, with MobileDesk running and after force-stopping it (cold start: the saved tabs
+38. Over adb, with MobileDesk running and after force-stopping it (cold start: the saved tabs
     come back, plus the new one):
     `adb shell am start -a android.intent.action.VIEW -d https://example.com dev.rajab.mobiledesk`
     Shared text: `adb shell am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT "see https://example.org/x." dev.rajab.mobiledesk`
     opens https://example.org/x; with `--es android.intent.extra.TEXT "hello world"` it searches.
     Refused, nothing opens: `adb shell am start -a android.intent.action.VIEW -d "javascript:alert(1)" -n dev.rajab.mobiledesk/.ui.MainActivity`
     (and `file:///sdcard/x.html`, `content://...`).
-31. Share a link from another app's share menu to MobileDesk; select text in another app →
+39. Share a link from another app's share menu to MobileDesk; select text in another app →
     "Search with MobileDesk" searches it.
-32. Open a link, leave with Home, reopen MobileDesk from Recents: no
+40. Open a link, leave with Home, reopen MobileDesk from Recents: no
     extra tab is opened.
 
 ## Extensions
 
-33. First start (or after clearing the app's data), with the internet on: within a few
+41. First start (or after clearing the app's data), with the internet on: within a few
     seconds ⚙ → Extensions lists uBlock Origin 1.77.4, and its button appears at the right
     of the address bar. No permission question is shown for it.
-34. https://d3ward.github.io/toolz/adblock (or https://adblock-tester.com) scores high; the
+42. https://d3ward.github.io/toolz/adblock (or https://adblock-tester.com) scores high; the
     uBlock Origin button's badge counts what was blocked on the page, per tab.
-35. The button opens uBlock Origin's popup under it, for the page shown: the power button
+43. The button opens uBlock Origin's popup under it, for the page shown: the power button
     turns blocking off for that site, the gear opens the dashboard in a new tab. Esc, a click
     beside the popup, or the button again closes it.
-36. https://addons.mozilla.org/firefox/addon/darkreader/ → "Add to Firefox": a dialog "Add
+44. https://addons.mozilla.org/firefox/addon/darkreader/ → "Add to Firefox": a dialog "Add
     Dark Reader?" with its icon and permissions (all websites, ...). Enter cancels it; Add is
     greyed for a second, then adds it. Its button appears; its popup turns pages dark.
-37. Add an extension whose button has no popup but which has an options page (many "search by
+45. Add an extension whose button has no popup but which has an options page (many "search by
     image" or "open in ..." extensions): clicking its button runs its action (no popup);
     ⚙ → Extensions → Options opens its options page in a tab.
-38. With four or more extensions with buttons: two show, then a puzzle-piece button whose menu
+46. With four or more extensions with buttons: two show, then a puzzle-piece button whose menu
     lists the rest (with badges); choosing one opens its popup.
-39. ⚙ → Extensions: switch one off (its button goes, its effect stops after a reload) and on
+47. ⚙ → Extensions: switch one off (its button goes, its effect stops after a reload) and on
     again (settings kept); Remove asks first, then removes it. Remove uBlock Origin, force
     stop and reopen: it is not installed again (add it from addons.mozilla.org to get it back).
-40. "Check for updates" says all are up to date (or how many were updated).
-41. A link to a file that is not an extension, or an unsigned .xpi: the unsigned one shows
+48. "Check for updates" says all are up to date (or how many were updated).
+49. A link to a file that is not an extension, or an unsigned .xpi: the unsigned one shows
     "Could not add … Only extensions signed by Mozilla …" once (not twice); other files
     download as before. An .xpi link over plain http is refused ("only from secure (https)
     addresses"). After removing uBlock Origin, its "Add to Firefox" on addons.mozilla.org asks
     like any other extension.
-42. Force stop and reopen: extensions are still there and as switched, nothing asks again.
-43. The built-in extension still works: middle-click / Ctrl+click a link opens a new tab;
+50. Force stop and reopen: extensions are still there and as switched, nothing asks again.
+51. The built-in extension still works: middle-click / Ctrl+click a link opens a new tab;
     Ctrl+plus zooms; right-click on the page shows the menu; Ctrl+C/V in a page.

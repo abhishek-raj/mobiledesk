@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import org.json.JSONObject
 import org.mozilla.geckoview.ContentBlocking
 import org.mozilla.geckoview.GeckoResult
 import org.mozilla.geckoview.GeckoRuntime
@@ -86,6 +87,11 @@ class BrowserController(private val context: Context) : TabbedWindow.Controller 
             }
         },
     )
+
+    override val places = Places(context)
+    private val placesBridge = PlacesBridge(context, places)
+
+    override fun onPlacesRequest(request: JSONObject): GeckoResult<Any> = placesBridge.handle(request)
 
     override val downloads = BrowserDownloads(context)
     override val clipboard = BrowserClipboard(context)
@@ -310,6 +316,19 @@ class BrowserController(private val context: Context) : TabbedWindow.Controller 
             { installed ->
                 if (installed == null) return@accept
                 extension = installed
+                BrowserHome.pagesBase = installed.metaData.baseUrl.trimEnd('/') + "/pages/"
+                // Should Gecko deliver the browser pages' requests to the extension rather than their tab.
+                installed.setMessageDelegate(
+                    object : WebExtension.MessageDelegate {
+                        override fun onMessage(nativeApp: String, message: Any, sender: WebExtension.MessageSender): GeckoResult<Any>? {
+                            val request = message as? JSONObject ?: return null
+                            val own = sender.environmentType == WebExtension.MessageSender.ENV_TYPE_EXTENSION &&
+                                BrowserHome.pagesBase?.let { sender.url.startsWith(it) } == true
+                            return if (own && request.optString("type") == "places") placesBridge.handle(request) else null
+                        }
+                    },
+                    "mobiledesk",
+                )
                 windows.forEach { it.attach(installed) }
             },
             { error -> Log.w(TAG, "Could not install the built-in extension", error) },
