@@ -21,7 +21,9 @@ function keys and arrows, so desktop sites and their shortcuts work as on a comp
 - **Desktop size**: the width defaults to the standard desktop width (1280, 1920, 2560 or 3840)
   nearest the browser area's width in phone pixels; the height follows the area's shape.
   Settings pick another width and a display scale (100–200%), which enlarges everything as a
-  desktop's display scaling does.
+  desktop's display scaling does. Pages see a changed size at once (`screen.width`/`height`,
+  `availWidth`/`availHeight`), without reloading. `devicePixelRatio` is always 1: scaling
+  makes the desktop fewer pixels wide rather than its pixels denser.
 - **Pointer pad**, in three modes, switched by the mode button on the pad or in settings:
   - *Touchpad*: the pointer follows the finger, faster when it moves fast. Tap to click, tap
     with two fingers to right-click, drag with two fingers to scroll (both ways), tap then tap
@@ -108,7 +110,9 @@ isolation (`fissionEnabled`), Firefox's TLS checks, HTTPS-only with an error pag
 continue, tracking protection (Standard plus cryptominers and fingerprinters), Total Cookie
 Protection and Safe Browsing. `DesktopProfile` only changes preferences that make pages treat
 the screen as a desktop (pointer capabilities, touch events off, classic scrollbars, density,
-screen size, no mobile auto-zoom); none relaxes a security check.
+screen size, no mobile auto-zoom); none relaxes a security check. To change the screen size
+while running, `org.mozilla.gecko.MobileDeskScreen` calls the same Gecko-internal screen
+refresh that Android display changes trigger.
 
 Every site permission request (camera, microphone, location, notifications) is refused except
 DRM playback, which is asked first; the app asks Android for no permission but the internet.
@@ -123,9 +127,6 @@ Mozilla ships a GeckoView release every four weeks; keeping the version in
 ## Known limitations
 
 - The pointer is always an arrow: pages' cursor shapes (hand, text beam) are not shown.
-- The size of the screen that pages read (`screen.width`) is set when the browser engine
-  starts; after changing the desktop width or scale it updates on the next start. The page
-  layout itself follows at once.
 - The keyboard is a US layout without dead keys, accents, word suggestions or voice input.
 - Android lets the app read the clipboard only while it has focus; text copied in another app
   reaches the browser once MobileDesk is in front again.

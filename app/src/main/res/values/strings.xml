@@ -16,7 +16,7 @@
     <string name="settings_width_auto_value">Automatic (%1$d)</string>
     <string name="settings_scale">Scale</string>
     <string name="settings_page_size">Pages see a %1$d × %2$d desktop.</string>
-    <string name="settings_zoom_hint">Scale enlarges everything, as a desktop\'s display scaling does. Ctrl+plus and Ctrl+minus (or + and − beside the address) zoom the current site only. Pages learn the new screen size when MobileDesk next starts.</string>
+    <string name="settings_zoom_hint">Scale enlarges everything, as a desktop\'s display scaling does. Ctrl+plus and Ctrl+minus (or + and − beside the address) zoom the current site only.</string>
     <string name="settings_pointer_mode">Pointer pad</string>
     <string name="settings_sensitivity">Pointer speed: %1$s×</string>
     <string name="settings_natural_scroll">Natural scrolling (content follows the fingers)</string>

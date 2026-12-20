@@ -191,12 +191,12 @@ class BrowserController(private val context: Context) : TabbedWindow.Controller 
 
     override fun onChanged() = scheduleSave()
 
-    /**
-     * The virtual screen's size from now on; pages are told the screen has the size set when the
-     * engine starts.
-     */
+    /** The virtual screen's size from now on, which pages are also told the screen has. */
     fun setSize(newSize: FrameSize) {
+        if (newSize == size) return
         size = newSize
+        // Before the resize, so pages reacting to it already read the new screen size.
+        if (runtime != null) DesktopProfile.setScreenSize(newSize)
         screen?.resize(newSize)
         windows.forEach { it.onScreenResized(newSize) }
     }

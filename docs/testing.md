@@ -47,8 +47,14 @@ of anything that does not.
 ## Settings and layout
 
 17. Desktop width 1920, then 2560: the page gets smaller and wider; back to Automatic.
-18. Scale 150%: everything is bigger and the desktop narrower. Ctrl+plus zooms only the site.
-19. Browser height 70%: the browser grows, the pad shrinks, the keyboard stays whole.
+    Open this in the address bar (paste it with Ctrl+V); it shows what pages see, live:
+    `data:text/html,<body onload="setInterval(()=>document.body.textContent=[screen.width,screen.height,screen.availWidth,screen.availHeight,devicePixelRatio],300)">`
+    Each change shows the new size at once, matching "Pages see" in ⚙, without restarting or
+    reloading; devicePixelRatio stays 1.
+18. Scale 150%: everything is bigger and the desktop narrower; screen.width follows at once.
+    Ctrl+plus zooms only the site.
+19. Browser height 70%: the browser grows, the pad shrinks, the keyboard stays whole; the
+    screen height pages see follows.
 20. The phone's Back goes back in the page; with no history it leaves the app. Open it again:
     the same tabs and page, still scrolled where they were.
 

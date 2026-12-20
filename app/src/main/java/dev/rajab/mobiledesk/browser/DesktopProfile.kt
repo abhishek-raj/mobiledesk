@@ -1,6 +1,7 @@
 package dev.rajab.mobiledesk.browser
 
 import dev.rajab.mobiledesk.display.FrameSize
+import org.mozilla.gecko.MobileDeskScreen
 import org.mozilla.geckoview.GeckoRuntimeSettings
 import java.io.File
 
@@ -9,7 +10,7 @@ import java.io.File
  * of a phone's. Android builds of Gecko otherwise report a touchscreen without hover, a
  * phone-sized screen and dense pixels, so sites switch to touch layouts, hide hover menus or zoom in.
  *
- * Applied once, when the browser engine starts.
+ * Applied when the browser engine starts; [setScreenSize] changes the screen size later.
  */
 internal object DesktopProfile {
     private const val POINTER_FINE = 1 shl 1
@@ -39,7 +40,7 @@ internal object DesktopProfile {
         prefs().forEach { (name, value) -> appendLine("  $name: $value") }
     }
 
-    /** [screen] is reported to pages as the screen size until the app restarts. */
+    /** [screen] is reported to pages as the screen size until [setScreenSize] changes it. */
     fun apply(builder: GeckoRuntimeSettings.Builder, configDir: File, screen: FrameSize): GeckoRuntimeSettings.Builder {
         val config = File(configDir, "geckoview-config.yaml").apply { writeText(configYaml()) }
         return builder
@@ -51,4 +52,7 @@ internal object DesktopProfile {
             .doubleTapZoomingEnabled(false)
             .fontInflation(false)
     }
+
+    /** Reports [screen] to pages as the screen size from now on, in the running engine. */
+    fun setScreenSize(screen: FrameSize) = MobileDeskScreen.setSize(screen.width, screen.height)
 }
