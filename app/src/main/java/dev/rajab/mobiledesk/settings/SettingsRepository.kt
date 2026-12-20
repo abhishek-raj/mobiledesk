@@ -27,6 +27,7 @@ class SettingsRepository(private val preferences: SharedPreferences) {
             putBoolean(KEY_KEEP_SCREEN_ON, settings.keepScreenOn)
             putBoolean(KEY_VIBRATE, settings.vibrate)
             putBoolean(KEY_SHOW_LINK_ADDRESSES, settings.showLinkAddresses)
+            putBoolean(KEY_BLOCK_PRIVATE_SCREENSHOTS, settings.blockPrivateScreenshots)
             putString(KEY_VIBRATE_STRENGTH, settings.vibrateStrength.name)
             putString(KEY_LAYOUT, settings.layout.name)
             putString(KEY_LAYOUT_WITH_KEYBOARD, settings.layoutWithKeyboard.name)
@@ -54,6 +55,7 @@ class SettingsRepository(private val preferences: SharedPreferences) {
             keepScreenOn = preferences.getBoolean(KEY_KEEP_SCREEN_ON, defaults.keepScreenOn),
             vibrate = preferences.getBoolean(KEY_VIBRATE, defaults.vibrate),
             showLinkAddresses = preferences.getBoolean(KEY_SHOW_LINK_ADDRESSES, defaults.showLinkAddresses),
+            blockPrivateScreenshots = preferences.getBoolean(KEY_BLOCK_PRIVATE_SCREENSHOTS, defaults.blockPrivateScreenshots),
             vibrateStrength = preferences.getString(KEY_VIBRATE_STRENGTH, null)
                 ?.let { name -> HapticStrength.entries.firstOrNull { it.name == name } }
                 ?: defaults.vibrateStrength,
@@ -77,6 +79,7 @@ class SettingsRepository(private val preferences: SharedPreferences) {
         const val KEY_KEEP_SCREEN_ON = "keep_screen_on"
         const val KEY_VIBRATE = "vibrate"
         const val KEY_SHOW_LINK_ADDRESSES = "show_link_addresses"
+        const val KEY_BLOCK_PRIVATE_SCREENSHOTS = "block_private_screenshots"
         const val KEY_VIBRATE_STRENGTH = "vibrate_strength"
         const val KEY_LAYOUT = "layout"
         const val KEY_LAYOUT_WITH_KEYBOARD = "layout_with_keyboard"

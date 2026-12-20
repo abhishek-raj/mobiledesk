@@ -1,5 +1,9 @@
 package dev.rajab.mobiledesk.ui
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
+import android.view.WindowManager
 import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -54,6 +58,14 @@ fun DeskScreen(container: AppContainer, version: String) {
     DisposableEffect(rootView, settings.keepScreenOn) {
         rootView.keepScreenOn = settings.keepScreenOn
         onDispose { rootView.keepScreenOn = false }
+    }
+    // While a private window is shown, if asked: no screenshots, recordings or Recents preview.
+    val shownPrivate by container.host.shownPrivate.collectAsStateWithLifecycle()
+    val secure = settings.blockPrivateScreenshots && shownPrivate
+    DisposableEffect(rootView, secure) {
+        val window = rootView.context.activity()?.window
+        if (secure) window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE) else window?.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        onDispose { window?.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }
     }
     DisposableEffect(rootView) {
         container.haptics.view = rootView
@@ -134,4 +146,10 @@ private fun RestoreStrip(modifier: Modifier, onClick: () -> Unit) {
     ) {
         Text("▴", color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
     }
+}
+
+private tailrec fun Context.activity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.activity()
+    else -> null
 }

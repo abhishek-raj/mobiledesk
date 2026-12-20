@@ -106,42 +106,82 @@ of anything that does not.
 28. A connected Bluetooth keyboard types and its shortcuts work; a connected mouse points,
     clicks and scrolls on the page.
 
+## Private windows
+
+29. Ctrl+Shift+P, the mask button right of the tab strip's + (its tooltip says "New private
+    window (Ctrl+Shift+P)"), and the library button's menu → New private window: each opens a
+    new window with a purple tab strip and toolbar and a mask at the left of the tabs.
+    Right-click the + (two-finger tap or Right on the pad, a long press on it, or a mouse's
+    right button): a menu with New tab, New window, New private window; ↓/↑ and Enter choose,
+    Esc closes; the right-click itself opens no tab. In a private window the mask button opens
+    another private window. Its new-tab page says
+    MobileDesk won't save history, cookies or form data, and shows no top sites. Ctrl+T opens
+    another private tab; a middle-click, Ctrl+click, a page's new window and the right-click
+    "Open link in new window" all stay private (the right-click menu offers no "private" entry
+    there). Ctrl+N from it opens a normal window.
+30. Nothing saved: in the private window visit two sites, zoom one (Ctrl+plus), close a tab.
+    Ctrl+H in a normal window: neither visit is in the history; typing the site in a normal
+    window's address bar suggests nothing new; the zoom is not applied there. Ctrl+Shift+T in
+    the private window reopens the closed tab; after the window is closed it is gone.
+31. Cookies and storage: sign in to a site in the private window; a normal window is not signed
+    in. Close the private window (Ctrl+Shift+W), open a new one: not signed in any more.
+32. Force stop and reopen: only the normal windows come back.
+33. Ctrl+D in a private window bookmarks the page (it stays bookmarked). A download saves the
+    file, and nothing about it appears in the history. Right-click → Save image on a site where
+    you are signed in only in a normal window (e.g. an image behind a sign-in): from the private
+    window it is saved as a signed-out visitor gets it (normal cookies are not sent), and the
+    normal window stays signed in.
+34. Close every normal window, then the private one: a normal window with a new tab takes its
+    place.
+35. Extensions: uBlock Origin's button shows in the private window and blocks ads there; Dark
+    Reader's does not, until ⚙ → Extensions → Dark Reader → "Allow in private windows" is on.
+    Its Options open in a normal window. Install an extension that opens a welcome page from a
+    private window (addons.mozilla.org → "Add to Firefox"): the welcome page opens in a normal
+    window, which is shown.
+36. A link from another app (`adb shell am start -a android.intent.action.VIEW -d https://example.com dev.rajab.mobiledesk`)
+    while the private window is shown: it opens in a normal window, which is shown.
+37. A DRM site (e.g. a streaming service) in a private window asks each time it is opened in a
+    new private tab, even after allowing it.
+38. ⚙ "Block screenshots of private windows" on: a screenshot with the private window shown is
+    refused (or black) and Recents shows no preview; with a normal window shown, screenshots
+    work. Off: screenshots work everywhere.
+
 ## Link addresses
 
-29. Point at a link: its address shows at the bottom left of the page at once, in a dark
+39. Point at a link: its address shows at the bottom left of the page at once, in a dark
     bubble; it goes a moment after the pointer leaves the link, without flickering between
     links. The site's own name is bold and bright, the rest of the host bright, the scheme and
     path dim. With the pointer on the toolbar, Tab through links: the focused one shows.
-30. On a test page (paste into the address bar):
+40. On a test page (paste into the address bar):
     `data:text/html,<a href="https://login.example.com.evil.net/signin">1</a> <a href="https://paypal.com@evil.net/">2</a> <a href="https://аррӏе.com/">3</a> <a href="mailto:a@b.c">4</a> <a href="javascript:void(0)">5</a> <a href="https://example.com/a/very/long/path/that/goes/on/and/on/and/on/and/on/to/the/page.html">6</a> <iframe srcdoc="<a href='https://frame.example.org/'>in a frame</a>"></iframe>`
     1: **evil.net** bold; 2: `paypal.com@` dim, **evil.net** bold; 3: **xn--80ak6aa92e.com**;
     4, 5: shown as they are; 6: shortened in the middle of the path, `example.com` and
     `page.html` kept; the link in the frame shows too. The bubble is at most about 60% of the
     page's width.
-31. Move the pointer to the bottom left, under the bubble: it moves to the bottom right, and
+41. Move the pointer to the bottom left, under the bubble: it moves to the bottom right, and
     back once the pointer leaves that corner.
-32. Point at a link, then: move onto the toolbar, switch tabs (Ctrl+Tab), switch windows,
+42. Point at a link, then: move onto the toolbar, switch tabs (Ctrl+Tab), switch windows,
     follow the link: the bubble goes each time and does not come back by itself.
-33. ⚙ "Show link addresses" off: no bubble; on again: back.
-34. Closed shadow roots: on
+43. ⚙ "Show link addresses" off: no bubble; on again: back.
+44. Closed shadow roots: on
     `data:text/html,<a href="https://bank.example/"><x-host id=h style="display:inline-block">one</x-host></a> <x-host id=s style="display:inline-block"><span>two (slotted)</span></x-host><script>h.attachShadow({mode:"closed"}).innerHTML='<a href="https://evil.example/one">one, inside a closed shadow root</a>';s.attachShadow({mode:"closed"}).innerHTML='<a href="https://evil.example/two"><slot></slot></a>'</script>`
     "one" shows **evil.example**/one (not bank.example), "two" shows **evil.example**/two:
     the links a click follows.
-35. Focus from a script: on
+45. Focus from a script: on
     `data:text/html,<a href="https://evil.example/">point here and wait</a><br><iframe srcdoc="<a id=b href='https://bank.example/'>bank</a><script>setInterval(()=>b.focus({focusVisible:true}),300)</script>"></iframe>`
     with the pointer on the first link the bubble shows **evil.example** throughout, never
     bank.example; with the pointer on the toolbar, nothing. On another page, with the pointer
     on the toolbar, Tab through the links: each focused link shows.
-36. Same-document address changes: on
+46. Same-document address changes: on
     `data:text/html,<a href="https://example.com/">keep the pointer here</a><script>setInterval(()=>location.hash=Date.now(),500)</script>`
     the address bar changes every half second and the bubble stays. Likewise on a single-page
     site (e.g. GitHub) after a click that changes the address without loading a page.
-37. Addresses changed after pointing: on
+47. Addresses changed after pointing: on
     `data:text/html,<base href="https://bank.example/"><a id=a href="https://bank.example/a" onpointerenter="setTimeout(()=>a.href='https://evil.example/a',1000)">1: point here and wait</a> <a href="r">2: relative</a> <a id=d href="https://bank.example/d" onpointerdown="d.href='https://evil.example/d'">3: press here</a><script>setTimeout(()=>document.querySelector('base').href='https://evil.example/',10000)</script>`
     1 shows bank.example/a, then **evil.example**/a a second later without moving; 2, pointed
     at and held until ten seconds after loading, changes to **evil.example**/r; 3 changes to
     **evil.example**/d as the button goes down.
-38. A link around a frame: on
+48. A link around a frame: on
     `data:text/html,<a id=o href="https://good.example/"><iframe style="height:60px" srcdoc="<a href='https://evil.example/' target=_top>link inside the frame</a>"></iframe></a><script>setInterval(()=>o.href='https://good.example/'+Date.now(),700)</script>`
     pointing at the link inside the frame shows **evil.example**, and keeps showing it while the
     outer link's address changes every 0.7 s, also as the button goes down (pressing follows
@@ -150,76 +190,76 @@ of anything that does not.
 
 ## Bookmarks and history
 
-39. New tab: the home page shows a search box, then (once you have browsed) top sites and
+49. New tab: the home page shows a search box, then (once you have browsed) top sites and
     recent bookmarks as tiles with site icons; links to all bookmarks and history.
-40. On a web page, Ctrl+D: the star beside the address fills (blue). Again: it empties. The
+50. On a web page, Ctrl+D: the star beside the address fills (blue). Again: it empties. The
     star is grey on the home page. The library button's menu has the same, plus Bookmarks and
     History.
-41. Ctrl+Shift+O: the bookmarks page (in a tab; pressing it again goes to that tab). Search
+51. Ctrl+Shift+O: the bookmarks page (in a tab; pressing it again goes to that tab). Search
     filters as you type; click opens; middle-click and Ctrl+click open a new tab. Edit: change
     the name, address (http(s) only) and folder, Enter saves, Esc cancels. Delete removes it
     at once and the status line says so.
-42. Export…: Android's "save" picker; the file opens in Firefox on a computer with the same
+52. Export…: Android's "save" picker; the file opens in Firefox on a computer with the same
     bookmarks and folders. Import… a `bookmarks.html` exported by Firefox or Chrome: "Imported N
     of M" with their folders (nested ones as "Outer / Inner"); importing again adds none.
-43. Ctrl+H: the history page, grouped Today / Yesterday / dates, each page once a day, newest
+53. Ctrl+H: the history page, grouped Today / Yesterday / dates, each page once a day, newest
     first. Search filters; × deletes a page; "Clear last hour" / "Clear today" / "Clear all
     history" ask first, then clear. "Show older" loads older days without repeating entries,
     also after visiting one page many times (e.g. reload it 400 times, then "Show older"
     reaches the days before).
-44. Visited links show in the visited colour (e.g. on a search results page, after visiting one).
+54. Visited links show in the visited colour (e.g. on a search results page, after visiting one).
     Redirects (e.g. http→https) and error pages do not appear in the history.
-45. Ctrl+L, type part of a visited site's name or address: a list under the address shows
+55. Ctrl+L, type part of a visited site's name or address: a list under the address shows
     matching bookmarks (★) and history, the site you visit most first; ↓/↑ highlight, Enter or a
     click opens it, Esc closes the list, Enter without a highlight opens what was typed.
-46. Force stop and reopen: bookmarks and history are kept; the home page tiles are back.
+56. Force stop and reopen: bookmarks and history are kept; the home page tiles are back.
     Ctrl+L then `adb shell input text abc` (or a Bluetooth keyboard): the address shows "abc",
     each character once; the same in the find bar (Ctrl+F) and a sign-in dialog.
 
 ## Links from other apps
 
-47. ⚙ → "Set as default browser": Android asks; choose MobileDesk. ⚙ then says it is the
+57. ⚙ → "Set as default browser": Android asks; choose MobileDesk. ⚙ then says it is the
     default. A link in another app (e.g. a message) opens in a new, selected tab of the window
     shown; the other tabs stay.
-48. Over adb, with MobileDesk running and after force-stopping it (cold start: the saved tabs
+58. Over adb, with MobileDesk running and after force-stopping it (cold start: the saved tabs
     come back, plus the new one):
     `adb shell am start -a android.intent.action.VIEW -d https://example.com dev.rajab.mobiledesk`
     Shared text: `adb shell am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT "see https://example.org/x." dev.rajab.mobiledesk`
     opens https://example.org/x; with `--es android.intent.extra.TEXT "hello world"` it searches.
     Refused, nothing opens: `adb shell am start -a android.intent.action.VIEW -d "javascript:alert(1)" -n dev.rajab.mobiledesk/.ui.MainActivity`
     (and `file:///sdcard/x.html`, `content://...`).
-49. Share a link from another app's share menu to MobileDesk; select text in another app →
+59. Share a link from another app's share menu to MobileDesk; select text in another app →
     "Search with MobileDesk" searches it.
-50. Open a link, leave with Home, reopen MobileDesk from Recents: no
+60. Open a link, leave with Home, reopen MobileDesk from Recents: no
     extra tab is opened.
 
 ## Extensions
 
-51. First start (or after clearing the app's data), with the internet on: within a few
+61. First start (or after clearing the app's data), with the internet on: within a few
     seconds ⚙ → Extensions lists uBlock Origin 1.77.4, and its button appears at the right
     of the address bar. No permission question is shown for it.
-52. https://d3ward.github.io/toolz/adblock (or https://adblock-tester.com) scores high; the
+62. https://d3ward.github.io/toolz/adblock (or https://adblock-tester.com) scores high; the
     uBlock Origin button's badge counts what was blocked on the page, per tab.
-53. The button opens uBlock Origin's popup under it, for the page shown: the power button
+63. The button opens uBlock Origin's popup under it, for the page shown: the power button
     turns blocking off for that site, the gear opens the dashboard in a new tab. Esc, a click
     beside the popup, or the button again closes it.
-54. https://addons.mozilla.org/firefox/addon/darkreader/ → "Add to Firefox": a dialog "Add
+64. https://addons.mozilla.org/firefox/addon/darkreader/ → "Add to Firefox": a dialog "Add
     Dark Reader?" with its icon and permissions (all websites, ...). Enter cancels it; Add is
     greyed for a second, then adds it. Its button appears; its popup turns pages dark.
-55. Add an extension whose button has no popup but which has an options page (many "search by
+65. Add an extension whose button has no popup but which has an options page (many "search by
     image" or "open in ..." extensions): clicking its button runs its action (no popup);
     ⚙ → Extensions → Options opens its options page in a tab.
-56. With four or more extensions with buttons: two show, then a puzzle-piece button whose menu
+66. With four or more extensions with buttons: two show, then a puzzle-piece button whose menu
     lists the rest (with badges); choosing one opens its popup.
-57. ⚙ → Extensions: switch one off (its button goes, its effect stops after a reload) and on
+67. ⚙ → Extensions: switch one off (its button goes, its effect stops after a reload) and on
     again (settings kept); Remove asks first, then removes it. Remove uBlock Origin, force
     stop and reopen: it is not installed again (add it from addons.mozilla.org to get it back).
-58. "Check for updates" says all are up to date (or how many were updated).
-59. A link to a file that is not an extension, or an unsigned .xpi: the unsigned one shows
+68. "Check for updates" says all are up to date (or how many were updated).
+69. A link to a file that is not an extension, or an unsigned .xpi: the unsigned one shows
     "Could not add … Only extensions signed by Mozilla …" once (not twice); other files
     download as before. An .xpi link over plain http is refused ("only from secure (https)
     addresses"). After removing uBlock Origin, its "Add to Firefox" on addons.mozilla.org asks
     like any other extension.
-60. Force stop and reopen: extensions are still there and as switched, nothing asks again.
-61. The built-in extension still works: middle-click / Ctrl+click a link opens a new tab;
+70. Force stop and reopen: extensions are still there and as switched, nothing asks again.
+71. The built-in extension still works: middle-click / Ctrl+click a link opens a new tab;
     Ctrl+plus zooms; right-click on the page shows the menu; Ctrl+C/V in a page.

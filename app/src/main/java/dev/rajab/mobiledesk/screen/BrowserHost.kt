@@ -51,6 +51,11 @@ class BrowserHost(
     /** The desktop size the browser draws at, in CSS pixels; null until the area is laid out. */
     val pageSize: StateFlow<FrameSize?> = _pageSize.asStateFlow()
 
+    /** Whether the window shown is a private one. */
+    val shownPrivate: StateFlow<Boolean> = _shown
+        .map { it?.isPrivate == true }
+        .stateIn(scope, SharingStarted.Eagerly, false)
+
     /** Where the pointer is on the shown window, if any. */
     @OptIn(ExperimentalCoroutinesApi::class)
     val pointer: StateFlow<PointerPosition?> = _shown
@@ -120,7 +125,14 @@ class BrowserHost(
      */
     fun openLink(url: String) {
         val window = shown
-        if (window == null) pendingLinks += url else window.newTab(url)
+        if (window == null) {
+            pendingLinks += url
+            return
+        }
+        // Links from other apps open in a normal window, never a private one, as in Firefox.
+        val target = browser.normalWindowFor(window)
+        if (target !== window) showWindow(target, near = window)
+        target.newTab(url)
     }
 
     private fun openPendingLinks(window: TabbedWindow) {

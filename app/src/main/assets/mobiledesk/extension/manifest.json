@@ -2,7 +2,7 @@
   "manifest_version": 2,
   "name": "MobileDesk browser support",
   "description": "MobileDesk's browser support: opens links in new tabs on middle-click and Ctrl+click, zooms pages, copies and pastes, and shows the address of the link under the pointer, as desktop browsers do.",
-  "version": "1.9",
+  "version": "1.10",
   "browser_specific_settings": {
     "gecko": {
       "id": "browser@mobiledesk.rajab.dev"

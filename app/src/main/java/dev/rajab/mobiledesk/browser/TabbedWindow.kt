@@ -27,6 +27,8 @@ data class WindowTabs(val tabs: List<BrowserSession>, val selected: Int) {
  * One browser window: its tabs and its own pointer, as a window on the browser's virtual
  * [screen], which all windows share; only the window shown is visible there. Only the selected
  * tab of the window shown is active; Gecko stops drawing the others and slows their timers.
+ * A private window ([isPrivate]) holds only private tabs and saves nothing (see [PrivateBrowsing]):
+ * its closed tabs and zoom levels live in memory and go with it.
  *
  * Threading: main thread.
  */
@@ -38,10 +40,11 @@ class TabbedWindow(
     private val screen: VirtualScreen,
     private val controller: Controller,
     restored: SavedWindow? = null,
+    override val isPrivate: Boolean = false,
 ) : BrowserSession.Host, Closeable {
     interface Controller {
-        /** Opens a new window where [from] is shown, with [url] or the home page. */
-        fun newWindow(from: TabbedWindow, url: String?)
+        /** Opens a new window where [from] is shown, with [url] or the home page; a private one if [private]. */
+        fun newWindow(from: TabbedWindow, url: String?, private: Boolean)
 
         fun closeWindow(window: TabbedWindow)
 
@@ -59,8 +62,8 @@ class TabbedWindow(
         val downloads: BrowserDownloads
         val clipboard: BrowserClipboard
 
-        /** Downloads [url], e.g. "Save image", as if from [referrer]'s page. */
-        fun saveUrl(url: String, referrer: String?)
+        /** Downloads [url], e.g. "Save image", as if from [referrer]'s page, in a [private] window's context if so. */
+        fun saveUrl(url: String, referrer: String?, private: Boolean)
 
         fun zoomFor(site: String): Float
 
@@ -69,7 +72,7 @@ class TabbedWindow(
         /** Whether the address of the link under the pointer shows at the bottom of the page. */
         val showLinkAddresses: StateFlow<Boolean>
 
-        fun onPlacesRequest(request: JSONObject): GeckoResult<Any>
+        fun onPlacesRequest(request: JSONObject, private: Boolean): GeckoResult<Any>
 
         fun setZoom(site: String, zoom: Float)
     }
@@ -207,7 +210,8 @@ class TabbedWindow(
 
     fun selectNumber(number: Int) = changeSelection { tabList.selectNumber(number) }
 
-    fun newWindow(url: String? = null) = controller.newWindow(this, url)
+    /** Opens a new window, a private one if [private] (Ctrl+N opens a normal one, as in Firefox). */
+    fun newWindow(url: String? = null, private: Boolean = false) = controller.newWindow(this, url, private)
 
     /** Where the pointer is on this window's screen, for placing the right-click menu. */
     fun pointer(): Pair<Float, Float> = input.pointerX to input.pointerY
@@ -218,7 +222,7 @@ class TabbedWindow(
     val downloads: BrowserDownloads get() = controller.downloads
     val clipboard: BrowserClipboard get() = controller.clipboard
 
-    fun saveUrl(url: String, referrer: String?) = controller.saveUrl(url, referrer)
+    fun saveUrl(url: String, referrer: String?) = controller.saveUrl(url, referrer, isPrivate)
 
     fun closeWindow() = controller.closeWindow(this)
 
@@ -294,15 +298,20 @@ class TabbedWindow(
         }
     }
 
-    override fun zoomFor(site: String): Float = controller.zoomFor(site)
+    // A private window's zoom levels, in memory only; it starts from those saved.
+    private val privateZoom = mutableMapOf<String, Float>()
 
-    override fun setZoom(site: String, zoom: Float) = controller.setZoom(site, zoom)
+    override fun zoomFor(site: String): Float = privateZoom[site] ?: controller.zoomFor(site)
+
+    override fun setZoom(site: String, zoom: Float) {
+        if (PrivateBrowsing.keeps(PrivateBrowsing.Kept.ZOOM, isPrivate)) controller.setZoom(site, zoom) else privateZoom[site] = zoom
+    }
 
     override val places: Places get() = controller.places
 
     val showLinkAddresses: StateFlow<Boolean> get() = controller.showLinkAddresses
 
-    override fun onPlacesRequest(request: JSONObject): GeckoResult<Any> = controller.onPlacesRequest(request)
+    override fun onPlacesRequest(request: JSONObject, private: Boolean): GeckoResult<Any> = controller.onPlacesRequest(request, private)
 
     /** Shows the browser's page [name] (bookmarks, history): the tab already showing it, or a new one. */
     fun openOwnPage(name: String) {
@@ -328,7 +337,12 @@ class TabbedWindow(
     }
 
     /** An extension is installed and on: every tab follows its toolbar buttons. */
-    fun attachExtension(extension: WebExtension) = tabList.tabs.forEach { it.attachExtension(extension) }
+    fun attachExtension(extension: WebExtension) {
+        if (runsHere(extension)) tabList.tabs.forEach { it.attachExtension(extension) } else detachExtension(extension)
+    }
+
+    /** Whether [extension] runs in this window: in a private one, only if allowed in private windows. */
+    fun runsHere(extension: WebExtension): Boolean = !isPrivate || extension.metaData.allowedInPrivateBrowsing
 
     fun detachExtension(extension: WebExtension) = tabList.tabs.forEach { it.detachExtension(extension) }
 
@@ -360,13 +374,16 @@ class TabbedWindow(
         mainHandler.removeCallbacksAndMessages(null)
         view.cancelDialogs()
         view.dismiss()
+        // Every session closes: once a private window's last one does, Gecko drops its data.
         tabList.tabs.forEach(BrowserSession::close)
+        closedTabs.clear()
+        privateZoom.clear()
     }
 
     private fun addTab(tab: BrowserSession, opener: BrowserSession? = null, select: Boolean, index: Int? = null) {
         view.attach(tab)
         controller.extension?.let(tab::attach)
-        controller.extensions.enabledExtensions().forEach(tab::attachExtension)
+        controller.extensions.enabledExtensions().filter(::runsHere).forEach(tab::attachExtension)
         tabList.add(tab, opener, select, index)
     }
 

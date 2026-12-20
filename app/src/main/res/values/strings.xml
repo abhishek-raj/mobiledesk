@@ -116,6 +116,8 @@
     <string name="settings_vibrate_normal">Normal</string>
     <string name="settings_vibrate_hint">Follows the phone\'s own touch feedback setting: off there, off here too.</string>
     <string name="settings_show_link_addresses">Show link addresses at the bottom of the page (the site\'s own name in bold)</string>
+    <string name="settings_extension_private">Allow in private windows</string>
+    <string name="settings_block_private_screenshots">Block screenshots of private windows</string>
     <string name="settings_about">MobileDesk %1$s · Apache License 2.0 · uses GeckoView (MPL 2.0)</string>
 
     <string name="dialog_site_says">%1$s says</string>
@@ -144,6 +146,11 @@
     <string name="browser_new_tab">New tab</string>
     <string name="browser_zoom_percent">%1$d%%</string>
     <string name="menu_open_link_new_tab">Open link in new tab</string>
+    <string name="menu_open_link_private_window">Open link in new private window</string>
+    <string name="menu_new_tab">New tab (Ctrl+T)</string>
+    <string name="menu_new_window">New window (Ctrl+N)</string>
+    <string name="menu_new_private_window">New private window (Ctrl+Shift+P)</string>
+    <string name="private_window">Private window: nothing from it is saved</string>
     <string name="menu_open_link_new_window">Open link in new window</string>
     <string name="menu_copy_link">Copy link</string>
     <string name="menu_save_link">Save link</string>

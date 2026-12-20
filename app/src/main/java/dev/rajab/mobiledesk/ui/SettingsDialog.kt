@@ -170,6 +170,9 @@ fun SettingsDialog(
                 SwitchRow(stringResource(R.string.settings_show_link_addresses), settings.showLinkAddresses) { checked ->
                     onChange { it.copy(showLinkAddresses = checked) }
                 }
+                SwitchRow(stringResource(R.string.settings_block_private_screenshots), settings.blockPrivateScreenshots) { checked ->
+                    onChange { it.copy(blockPrivateScreenshots = checked) }
+                }
                 SwitchRow(stringResource(R.string.settings_vibrate), settings.vibrate) { checked ->
                     onChange { it.copy(vibrate = checked) }
                 }
@@ -260,6 +263,9 @@ fun ExtensionsSection(extensions: Extensions, onTabOpened: () -> Unit) {
                     Hint(version.trim())
                 }
                 Switch(checked = extension.enabled, onCheckedChange = { extensions.setEnabled(extension.id, it) })
+            }
+            SwitchRow(stringResource(R.string.settings_extension_private), extension.allowedInPrivate) {
+                extensions.setAllowedInPrivate(extension.id, it)
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 if (extension.optionsUrl != null) {

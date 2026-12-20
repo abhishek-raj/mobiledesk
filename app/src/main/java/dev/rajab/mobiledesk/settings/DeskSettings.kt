@@ -78,6 +78,8 @@ data class DeskSettings(
     val keepScreenOn: Boolean = true,
     /** The address of the link under the pointer shows at the bottom of the page, against fake links. */
     val showLinkAddresses: Boolean = true,
+    /** No screenshots or screen recordings (nor the Recents preview) while a private window is shown. */
+    val blockPrivateScreenshots: Boolean = false,
     /** Keys, buttons and clicks vibrate (if the phone's touch feedback is on too). */
     val vibrate: Boolean = true,
     val vibrateStrength: HapticStrength = HapticStrength.NORMAL,

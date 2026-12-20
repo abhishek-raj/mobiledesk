@@ -77,10 +77,15 @@ class BrowserDownloads(private val context: Context) {
         writer.execute { write(download, mime, body) }
     }
 
-    /** Downloads [url] as if from [referrer]'s page, e.g. "Save image" from the right-click menu. */
-    fun saveUrl(runtime: GeckoRuntime, url: String, referrer: String?) {
+    /**
+     * Downloads [url] as if from [referrer]'s page, e.g. "Save image" from the right-click menu;
+     * for a [private] window's page, with its private cookies and cache, kept in memory, not
+     * the normal ones.
+     */
+    fun saveUrl(runtime: GeckoRuntime, url: String, referrer: String?, private: Boolean) {
         val request = WebRequest.Builder(url).apply { if (!referrer.isNullOrBlank()) referrer(referrer) }.build()
-        GeckoWebExecutor(runtime).fetch(request).accept(
+        val flags = if (private) GeckoWebExecutor.FETCH_FLAGS_PRIVATE else GeckoWebExecutor.FETCH_FLAGS_NONE
+        GeckoWebExecutor(runtime).fetch(request, flags).accept(
             { response ->
                 if (response == null) return@accept
                 // An error page (404 and the like) is not the file that was asked for.

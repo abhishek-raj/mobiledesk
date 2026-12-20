@@ -49,6 +49,10 @@ function keys and arrows, so desktop sites and their shortcuts work as on a comp
   kept, and visited links show as visited. Typing in the address bar lists matching
   bookmarks and history (most visited and recent first; ↓ ↑ Enter, or click). New tabs show
   top sites and recent bookmarks.
+- **Private windows**: Ctrl+Shift+P, the mask button beside the tab strip's +, a right-click on
+  the + (New tab, New window, New private window) or the library button's menu opens a private window, as
+  in desktop Firefox: a purple tab strip and toolbar with a mask at the left. Its tabs (Ctrl+T)
+  and the links opened from it stay private; nothing from it is saved (see Privacy).
 - **Links from other apps**: MobileDesk is a browser Android can offer for web links and set
   as the default (⚙ → "Set as default browser"). A link, shared link or text, a web search or
   "Search with MobileDesk" on selected text opens in a new tab of the window shown, also on a
@@ -213,6 +217,30 @@ SHA-256 `5ffd52b863d5a02a639423e90252f7a7f8866c5599e360970f4d1f69dfc4b74a`.
 
 Mozilla ships a GeckoView release every four weeks; keeping the version in
 `gradle/libs.versions.toml` current is the main security task.
+
+## Privacy
+
+A private window's tabs are GeckoView private sessions: Gecko keeps their cookies, cache,
+site storage and site permissions in memory, and drops them when the last private tab closes
+(closing a private window closes all its tabs; closing the last window replaces it with a
+normal one). MobileDesk writes nothing from them either:
+
+- private windows are not saved, so they are not restored, and their crashed tabs reopen from
+  memory only;
+- no visits or page titles go into the history; links still show as visited from the normal
+  history, and the address bar still suggests existing bookmarks and history;
+- zoom levels and closed tabs (Ctrl+Shift+T) are kept in memory and go with the window;
+- DRM is asked for each time; other site permissions are refused as in normal windows;
+- extensions are off in private windows unless allowed there (⚙ → Extensions → "Allow in
+  private windows"); uBlock Origin is allowed, once, and can be turned off like any other;
+- links from other apps open in a normal window.
+
+What the user saves on purpose is kept: bookmarks (Ctrl+D, the star) and downloaded files,
+which leave no entry in any history; "Save link / image" fetches them with the private
+window's cookies and cache. Extension tabs (welcome pages and the like) of extensions not
+allowed in private windows open in a normal window. The new-tab page shows a short note and no top sites.
+⚙ "Block screenshots of private windows" (off by default) keeps screenshots, screen recording
+and the Recents preview out while a private window is shown.
 
 ## Known limitations
 

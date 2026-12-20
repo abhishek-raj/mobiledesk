@@ -62,13 +62,24 @@ class BrowserController(private val context: Context) : TabbedWindow.Controller 
     override val extensions = Extensions(
         context,
         object : Extensions.Host {
+            // Options pages and the add-ons site, from the settings: in a normal window, as an
+            // extension not allowed in private windows cannot show its pages there.
             override fun openTab(url: String): Boolean {
-                val window = shownWindow() ?: return false
+                val shown = shownWindow() ?: return false
+                val window = normalWindowFor(shown)
+                if (window !== shown) placement?.showWindow(window, near = shown)
                 window.newTab(url)
                 return true
             }
 
-            override fun newTab(select: Boolean): GeckoSession? = shownWindow()?.newTabForExtension(select)
+            // In the window shown, unless it is private and [extension] may not run there: then
+            // in a normal window, which is shown.
+            override fun newTab(extension: WebExtension, select: Boolean): GeckoSession? {
+                val shown = shownWindow() ?: return null
+                val window = if (shown.runsHere(extension)) shown else normalWindowFor(shown)
+                if (window !== shown) placement?.showWindow(window, near = shown)
+                return window.newTabForExtension(select)
+            }
 
             override fun showPopup(popup: GeckoSession): Boolean = shownWindow()?.showExtensionPopup(popup) ?: false
 
@@ -98,7 +109,7 @@ class BrowserController(private val context: Context) : TabbedWindow.Controller 
     override val places = Places(context)
     private val placesBridge = PlacesBridge(context, places)
 
-    override fun onPlacesRequest(request: JSONObject): GeckoResult<Any> = placesBridge.handle(request)
+    override fun onPlacesRequest(request: JSONObject, private: Boolean): GeckoResult<Any> = placesBridge.handle(request, private)
 
     override val downloads = BrowserDownloads(context)
     override val clipboard = BrowserClipboard(context)
@@ -108,9 +119,9 @@ class BrowserController(private val context: Context) : TabbedWindow.Controller 
 
     override fun setZoom(site: String, zoom: Float) = zoomStore.setZoom(site, zoom)
 
-    override fun saveUrl(url: String, referrer: String?) {
+    override fun saveUrl(url: String, referrer: String?, private: Boolean) {
         val engine = runtime ?: return
-        downloads.saveUrl(engine, url, referrer)
+        downloads.saveUrl(engine, url, referrer, private)
     }
     private val windows = mutableListOf<TabbedWindow>()
     private var nextWindowId = 1
@@ -186,17 +197,28 @@ class BrowserController(private val context: Context) : TabbedWindow.Controller 
         publish()
     }
 
-    override fun newWindow(from: TabbedWindow, url: String?) {
-        val window = addWindow(restored = null)
+    override fun newWindow(from: TabbedWindow, url: String?, private: Boolean) {
+        val window = addWindow(restored = null, private = private)
         publish()
         placement?.showWindow(window, near = from)
         window.newTab(url)
         scheduleSave()
     }
 
+    /**
+     * A normal window for a link from another app: [shown] if it is normal, else the last
+     * normal window, or a new one; links from outside never open in a private window.
+     */
+    fun normalWindowFor(shown: TabbedWindow): TabbedWindow {
+        if (!shown.isPrivate) return shown
+        return windows.lastOrNull { !it.isPrivate } ?: addWindow(restored = null).also { publish() }
+    }
+
     override fun closeWindow(window: TabbedWindow) {
         val index = windows.indexOf(window)
         if (index < 0) return
+        // The last private window goes, so Gecko drops its data; a normal window takes its place.
+        if (windows.size == 1 && window.isPrivate) newWindow(window, url = null, private = false)
         if (windows.size == 1) {
             // The browser keeps one window; closing it starts afresh, with its tabs reopenable.
             window.closeAllTabs()
@@ -259,8 +281,8 @@ class BrowserController(private val context: Context) : TabbedWindow.Controller 
             }
     }
 
-    private fun addWindow(restored: SavedWindow?): TabbedWindow =
-        TabbedWindow(context, runtime(), nextWindowId++, screen(), this, restored).also { windows += it }
+    private fun addWindow(restored: SavedWindow?, private: Boolean = false): TabbedWindow =
+        TabbedWindow(context, runtime(), nextWindowId++, screen(), this, restored, private).also { windows += it }
 
     private fun screen(): VirtualScreen = screen ?: VirtualScreen(context, size).also {
         it.attach(surface)
@@ -284,7 +306,11 @@ class BrowserController(private val context: Context) : TabbedWindow.Controller 
     private fun save() {
         if (windows.isEmpty()) return
         val focused = if (active >= 0) active else restoredActive?.let(windows::indexOf) ?: 0
-        store.save(SavedBrowser(windows.map(TabbedWindow::toSaved), focused.coerceAtLeast(0)))
+        // Private windows are never written down.
+        val saving = windows.map { window ->
+            window.takeIf { PrivateBrowsing.keeps(PrivateBrowsing.Kept.SESSION, it.isPrivate) }?.toSaved()
+        }
+        store.save(SavedBrowser.of(saving, focused.coerceAtLeast(0)))
     }
 
     private fun runtime(): GeckoRuntime = runtime ?: GeckoRuntime.create(
@@ -323,6 +349,10 @@ class BrowserController(private val context: Context) : TabbedWindow.Controller 
             { installed ->
                 if (installed == null) return@accept
                 extension = installed
+                // Its links, zoom, clipboard and pages work in private windows too.
+                if (!installed.metaData.allowedInPrivateBrowsing) {
+                    runtime.webExtensionController.setAllowedInPrivateBrowsing(installed, true)
+                }
                 BrowserHome.pagesBase = installed.metaData.baseUrl.trimEnd('/') + "/pages/"
                 // Should Gecko deliver the browser pages' requests to the extension rather than their tab.
                 installed.setMessageDelegate(
@@ -331,7 +361,8 @@ class BrowserController(private val context: Context) : TabbedWindow.Controller 
                             val request = message as? JSONObject ?: return null
                             val own = sender.environmentType == WebExtension.MessageSender.ENV_TYPE_EXTENSION &&
                                 BrowserHome.pagesBase?.let { sender.url.startsWith(it) } == true
-                            return if (own && request.optString("type") == "places") placesBridge.handle(request) else null
+                            val private = sender.session?.settings?.usePrivateMode == true
+                            return if (own && request.optString("type") == "places") placesBridge.handle(request, private) else null
                         }
                     },
                     "mobiledesk",
