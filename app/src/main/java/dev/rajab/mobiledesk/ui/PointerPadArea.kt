@@ -41,6 +41,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.rajab.mobiledesk.R
@@ -48,8 +49,8 @@ import dev.rajab.mobiledesk.input.PointerPad
 import dev.rajab.mobiledesk.settings.PointerMode
 
 /**
- * The pointer pad in its [mode], with the Left and Right mouse buttons, a button that switches
- * the mode, the joystick's scroll switch, and the settings button.
+ * The pointer pad in its [mode], with a row of buttons that is the same in every mode, so they
+ * stay under the thumb: Left, the mode switch, the Scroll toggle, Right and settings.
  */
 @Composable
 fun PointerPadArea(
@@ -63,14 +64,12 @@ fun PointerPadArea(
     Column(modifier.padding(horizontal = 4.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         PadSurface(pad, mode, Modifier.weight(1f).fillMaxWidth())
         Row(Modifier.fillMaxWidth().height(38.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            MouseButton(stringResource(R.string.mouse_left), MotionEvent.BUTTON_PRIMARY, pad, Modifier.weight(1.6f))
-            PadButton(stringResource(modeLabel(mode)), highlighted = false, Modifier.weight(1f)) { onModeChange(mode.next()) }
-            if (mode == PointerMode.JOYSTICK) {
-                PadButton(stringResource(R.string.pad_scroll), highlighted = scrollMode, Modifier.weight(1f)) {
-                    pad.setScrollMode(!scrollMode)
-                }
+            MouseButton(stringResource(R.string.mouse_left), MotionEvent.BUTTON_PRIMARY, pad, Modifier.weight(1.2f))
+            PadButton(stringResource(modeLabel(mode)), highlighted = false, Modifier.weight(1.4f)) { onModeChange(mode.next()) }
+            PadButton(stringResource(R.string.pad_scroll), highlighted = scrollMode, Modifier.weight(1f)) {
+                pad.setScrollMode(!scrollMode)
             }
-            MouseButton(stringResource(R.string.mouse_right), MotionEvent.BUTTON_SECONDARY, pad, Modifier.weight(1.6f))
+            MouseButton(stringResource(R.string.mouse_right), MotionEvent.BUTTON_SECONDARY, pad, Modifier.weight(1.2f))
             PadButton("⚙", highlighted = false, Modifier.width(48.dp)) { onOpenSettings() }
         }
     }
@@ -223,6 +222,7 @@ private fun PadButton(label: String, highlighted: Boolean, modifier: Modifier, o
             style = MaterialTheme.typography.labelLarge,
             color = if (highlighted) colors.onPrimary else colors.onSurface,
             maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }

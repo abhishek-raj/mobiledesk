@@ -27,12 +27,14 @@ function keys and arrows, so desktop sites and their shortcuts work as on a comp
     with two fingers to right-click, drag with two fingers to scroll (both ways), tap then tap
     and hold to drag (select text, move things).
   - *Joystick*: hold and push away from where the finger went down; the pointer moves as fast
-    as the push is far, after a small dead zone. Tap to click, tap then hold to drag. **Scroll**
-    makes pushing scroll instead.
+    as the push is far, after a small dead zone. Tap to click, tap then hold to drag.
   - *Trackball*: roll the pointer with the finger and flick to send it gliding; it slows down by
     friction. Touch to stop it, tap to click.
-  - **Left** and **Right** buttons in every mode; hold Left and move to drag. Pointer speed
-    and natural scrolling are settings.
+  - The same button row in every mode, so buttons stay put when the mode changes: **Left**,
+    the mode button, **Scroll**, **Right** and ⚙. Hold Left and move to drag. **Scroll** is a
+    toggle, kept across modes: one finger scrolls on the touchpad, the ball scrolls (a flick
+    scrolls on), and pushing the joystick scrolls; taps still click. Pointer speed and natural
+    scrolling are settings.
 - **Keyboard**: a full US desktop layout. Ctrl, Alt, Shift and Meta are sticky: tap once for
   the next key, twice quickly to lock. Caps Lock, Esc, Tab, Enter, Backspace, Insert, Delete,
   Home, End, Page Up/Down, arrows, a menu key (right-clicks at the pointer) and Fn, which shows

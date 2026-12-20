@@ -117,4 +117,20 @@ class PadModesTest {
         trackball.onUp(3, timeMs = 450)
         assertEquals(1, clicks())
     }
+
+    @Test
+    fun `in scroll mode the trackball scrolls and a flick scrolls on`() {
+        trackball.scrollMode = true
+        trackball.onDown(1, 0f, 0f, timeMs = 0)
+        for (step in 1..5) trackball.onMove(1, 0f, step * 10f, timeMs = step * 10L)
+        trackball.onUp(1, timeMs = 55)
+        assertTrue(trackball.isRolling)
+        val scrolled = samples.sumOf { it.verticalScroll.toDouble() }
+        assertTrue(scrolled > 0.0)
+
+        trackball.tick(elapsedMs = 16, timeMs = 71)
+        assertTrue(samples.sumOf { it.verticalScroll.toDouble() } > scrolled)
+        assertEquals(0f to 0f, moved())
+        assertEquals(0, clicks())
+    }
 }

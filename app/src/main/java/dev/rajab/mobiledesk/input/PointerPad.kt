@@ -19,7 +19,7 @@ class PointerPad(
 ) {
     val touchpad = TouchpadGestures(naturalScroll, sensitivity, emit)
     val joystick = JoystickGestures(sensitivity, touchpad::buttonState, emit)
-    val trackball = TrackballGestures(sensitivity, touchpad::buttonState, emit)
+    val trackball = TrackballGestures(sensitivity, touchpad::buttonState, naturalScroll, emit)
 
     var mode = PointerMode.TOUCHPAD
         private set
@@ -29,7 +29,10 @@ class PointerPad(
 
     private val _scrollMode = MutableStateFlow(false)
 
-    /** The joystick scrolls instead of moving the pointer. */
+    /**
+     * The pad scrolls instead of moving the pointer, in every mode: one finger on the touchpad,
+     * the ball, or pushing the joystick. Kept across mode changes.
+     */
     val scrollMode: StateFlow<Boolean> = _scrollMode.asStateFlow()
 
     fun setMode(newMode: PointerMode, timeMs: Long) {
@@ -40,7 +43,9 @@ class PointerPad(
 
     fun setScrollMode(enabled: Boolean) {
         _scrollMode.value = enabled
+        touchpad.scrollMode = enabled
         joystick.scrollMode = enabled
+        trackball.scrollMode = enabled
     }
 
     fun onDown(id: Long, x: Float, y: Float, timeMs: Long) {

@@ -6,9 +6,9 @@
     <string name="mode_joystick">Joystick</string>
     <string name="mode_trackball">Trackball</string>
     <string name="pad_scroll">Scroll</string>
-    <string name="hint_touchpad">Move a finger to point. Tap: click · two-finger tap: right-click · two fingers: scroll · tap, then tap and hold: drag</string>
+    <string name="hint_touchpad">Move a finger to point. Tap: click · two-finger tap: right-click · two fingers: scroll · tap, then tap and hold: drag · Scroll: one finger scrolls</string>
     <string name="hint_joystick">Hold and push to move the pointer, further for faster. Tap: click · tap, then tap and hold: drag · Scroll: push to scroll</string>
-    <string name="hint_trackball">Roll the ball: flick to send the pointer gliding, touch to stop it. Tap: click</string>
+    <string name="hint_trackball">Roll the ball: flick to send the pointer gliding, touch to stop it. Tap: click · Scroll: the ball scrolls</string>
 
     <string name="settings_title">Settings</string>
     <string name="settings_width">Desktop width</string>

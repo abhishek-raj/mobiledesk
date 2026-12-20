@@ -8,6 +8,7 @@ import kotlin.math.hypot
  * - one finger moves the pointer, faster the quicker it moves;
  * - a tap clicks; tapping again and holding drags (and a second quick tap double-clicks);
  * - a two-finger tap right-clicks and a two-finger drag scrolls;
+ * - in [scrollMode] one finger scrolls too (taps still click, and a tap-drag still drags);
  * - [setButton] presses and releases the on-screen Left and Right buttons.
  *
  * Positions are in dp; movement is emitted in page pixels, times [sensitivity]. Not thread-safe:
@@ -31,18 +32,21 @@ class TouchpadGestures(
     private var tapDragging = false
     private var buttonsHeld = 0
 
+    /** One finger scrolls instead of moving the pointer, from the next touch. */
+    var scrollMode = false
+
     fun onDown(id: Long, x: Float, y: Float, timeMs: Long) {
         if (fingers.isEmpty()) {
             gestureStartMs = timeMs
             mostFingers = 0
             travelled = false
-            mode = Mode.MOVE
             val lastTap = lastTapUpMs
             if (lastTap != null && timeMs - lastTap <= DOUBLE_TAP_MS) {
                 tapDragging = true
                 emit(sample(timeMs))
             }
             lastTapUpMs = null
+            mode = if (scrollMode && !tapDragging) Mode.SCROLL else Mode.MOVE
         } else {
             if (tapDragging) {
                 tapDragging = false

@@ -137,7 +137,8 @@ class JoystickGestures(
 /**
  * The pointer pad as a trackball: the pointer follows the finger, and a flick sets it rolling on
  * after the finger lifts, slowing down by friction until it stops. Touching stops a rolling ball
- * (without clicking); a tap clicks.
+ * (without clicking); a tap clicks. In [scrollMode] the ball scrolls the page instead, in the
+ * touchpad's scrolling direction, so a flick scrolls on and slows down.
  *
  * Positions are in dp; movement is emitted in page pixels. [tick] rolls the ball once per frame
  * while [isRolling]. Not thread-safe: main thread.
@@ -145,8 +146,14 @@ class JoystickGestures(
 class TrackballGestures(
     private val sensitivity: () -> Float,
     private val buttons: () -> Int,
+    private val naturalScroll: () -> Boolean = { true },
     private val emit: (MouseSample) -> Unit,
 ) {
+    /** The ball scrolls instead of moving the pointer, from the next touch. */
+    var scrollMode = false
+
+    // Whether the current touch, and the roll it flicks, scrolls.
+    private var scrolling = false
     private var finger: Long? = null
     private var downX = 0f
     private var downY = 0f
@@ -169,6 +176,7 @@ class TrackballGestures(
         finger = id
         stoppedRolling = isRolling
         isRolling = false
+        scrolling = scrollMode
         vx = 0f
         vy = 0f
         downX = x
@@ -192,7 +200,7 @@ class TrackballGestures(
         if (hypot(x - downX, y - downY) > TouchpadGestures.TOUCH_SLOP_DP) travelled = true
         vx += (dx / elapsedMs - vx) * VELOCITY_SMOOTHING
         vy += (dy / elapsedMs - vy) * VELOCITY_SMOOTHING
-        if (dx != 0f || dy != 0f) emit(sample(timeMs, dx, dy))
+        if (dx != 0f || dy != 0f) roll(timeMs, dx, dy)
     }
 
     fun onUp(id: Long, timeMs: Long) {
@@ -224,22 +232,33 @@ class TrackballGestures(
     /** Rolls on for the [elapsedMs] since the previous frame. */
     fun tick(elapsedMs: Long, timeMs: Long) {
         if (!isRolling || elapsedMs <= 0) return
-        emit(sample(timeMs, vx * elapsedMs, vy * elapsedMs))
+        roll(timeMs, vx * elapsedMs, vy * elapsedMs)
         val factor = decay(elapsedMs)
         vx *= factor
         vy *= factor
         if (hypot(vx, vy) < STOP_PX_PER_MS) isRolling = false
     }
 
-    private fun sample(timeMs: Long, dx: Float = 0f, dy: Float = 0f, extraButtons: Int = 0) = MouseSample(
-        relativeX = dx,
-        relativeY = dy,
-        absoluteX = 0f,
-        absoluteY = 0f,
-        buttonState = buttons() or extraButtons,
-        eventTimeMs = timeMs,
-        hasAbsolute = false,
-    )
+    /** Moves the pointer by ([dx], [dy]) page pixels, or scrolls as far when [scrolling]. */
+    private fun roll(timeMs: Long, dx: Float, dy: Float) {
+        if (!scrolling) return emit(sample(timeMs, dx, dy))
+        // Natural: the content follows the ball, so rolling down scrolls up.
+        val sign = if (naturalScroll()) 1f else -1f
+        emit(sample(timeMs, scroll = dy / SCROLL_PX_PER_NOTCH * sign, sideways = -dx / SCROLL_PX_PER_NOTCH * sign))
+    }
+
+    private fun sample(timeMs: Long, dx: Float = 0f, dy: Float = 0f, scroll: Float = 0f, sideways: Float = 0f, extraButtons: Int = 0) =
+        MouseSample(
+            relativeX = dx,
+            relativeY = dy,
+            absoluteX = 0f,
+            absoluteY = 0f,
+            buttonState = buttons() or extraButtons,
+            verticalScroll = scroll,
+            horizontalScroll = sideways,
+            eventTimeMs = timeMs,
+            hasAbsolute = false,
+        )
 
     companion object {
         const val GAIN_PX_PER_DP = 2f
@@ -247,6 +266,9 @@ class TrackballGestures(
         const val MIN_FLICK_PX_PER_MS = 0.4f
         const val MAX_SPEED_PX_PER_MS = 8f
         const val STOP_PX_PER_MS = 0.02f
+
+        /** Scrolling: at normal pointer speed, as far per dp of finger as the touchpad scrolls. */
+        const val SCROLL_PX_PER_NOTCH = GAIN_PX_PER_DP * TouchpadGestures.SCROLL_DP_PER_NOTCH
 
         /** A finger still this long before lifting rests the ball rather than flicking it. */
         const val REST_MS = 60L

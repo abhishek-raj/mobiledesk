@@ -20,37 +20,43 @@ of anything that does not.
    at all near the centre; the stick is drawn. **Scroll** on: pushing scrolls.
 7. Mode button → Trackball: flick; the pointer glides and slows down. Touch stops it without
    clicking; tap clicks.
-8. ⚙ Pointer speed: changes speed in every mode. Natural scrolling off reverses the touchpad.
+8. The button row (Left, mode, Scroll, Right, ⚙) has the same buttons, positions and widths
+   in all three modes; tapping the mode button repeatedly never lands on another button.
+   **Scroll** stays lit across modes. Touchpad with Scroll on: one finger scrolls (direction
+   follows Natural scrolling), tap clicks, tap then tap-and-hold still selects. Trackball with
+   Scroll on: rolling scrolls and a flick keeps scrolling, slowing down. Scroll off: back to
+   moving the pointer.
+9. ⚙ Pointer speed: changes speed in every mode. Natural scrolling off reverses the touchpad.
 
 ## Touching the page
 
-9. Tap a link: the pointer jumps there and the link opens. Drag: the page scrolls and flings.
-10. Long press: the right-click menu opens at that spot. Tap the tab strip and the address bar
+10. Tap a link: the pointer jumps there and the link opens. Drag: the page scrolls and flings.
+11. Long press: the right-click menu opens at that spot. Tap the tab strip and the address bar
     directly: they react.
 
 ## Keyboard
 
-11. Ctrl+L, type an address, Enter: it loads. Shift, Caps Lock and the symbol keys type the
+12. Ctrl+L, type an address, Enter: it loads. Shift, Caps Lock and the symbol keys type the
     right characters (`!@#` with Shift; labels change).
-12. Ctrl once (highlighted) then T: a new tab; Ctrl twice (locked) stays on until tapped.
-13. Ctrl+W, Ctrl+Shift+T, Ctrl+Tab, Ctrl+1, Alt+←/→, F5, Ctrl+F then F3, F11, Esc.
-14. Select text in a page, Ctrl+C; click a text field, Ctrl+V: pasted. The ☰ key opens the menu
+13. Ctrl once (highlighted) then T: a new tab; Ctrl twice (locked) stays on until tapped.
+14. Ctrl+W, Ctrl+Shift+T, Ctrl+Tab, Ctrl+1, Alt+←/→, F5, Ctrl+F then F3, F11, Esc.
+15. Select text in a page, Ctrl+C; click a text field, Ctrl+V: pasted. The ☰ key opens the menu
     at the pointer. Held Backspace and arrows repeat. Fn shows and hides F1–F12.
-15. Type into a page's text field (e.g. a search box) and a sign-in dialog.
+16. Type into a page's text field (e.g. a search box) and a sign-in dialog.
 
 ## Settings and layout
 
-16. Desktop width 1920, then 2560: the page gets smaller and wider; back to Automatic.
-17. Scale 150%: everything is bigger and the desktop narrower. Ctrl+plus zooms only the site.
-18. Browser height 70%: the browser grows, the pad shrinks, the keyboard stays whole.
-19. The phone's Back goes back in the page; with no history it leaves the app. Open it again:
+17. Desktop width 1920, then 2560: the page gets smaller and wider; back to Automatic.
+18. Scale 150%: everything is bigger and the desktop narrower. Ctrl+plus zooms only the site.
+19. Browser height 70%: the browser grows, the pad shrinks, the keyboard stays whole.
+20. The phone's Back goes back in the page; with no history it leaves the app. Open it again:
     the same tabs and page, still scrolled where they were.
 
 ## Windows, downloads, restore
 
-20. Ctrl+N: a new window shows; Ctrl+Alt+← / →: switches between windows; Ctrl+Shift+W closes one.
-21. Right-click an image → Save image: the bar says saved to Downloads/MobileDesk.
-22. A page's upload button opens Android's file picker; the chosen file is uploaded.
-23. Force stop the app and reopen: windows and tabs come back.
-24. A connected Bluetooth keyboard types and its shortcuts work; a connected mouse points,
+21. Ctrl+N: a new window shows; Ctrl+Alt+← / →: switches between windows; Ctrl+Shift+W closes one.
+22. Right-click an image → Save image: the bar says saved to Downloads/MobileDesk.
+23. A page's upload button opens Android's file picker; the chosen file is uploaded.
+24. Force stop the app and reopen: windows and tabs come back.
+25. A connected Bluetooth keyboard types and its shortcuts work; a connected mouse points,
     clicks and scrolls on the page.

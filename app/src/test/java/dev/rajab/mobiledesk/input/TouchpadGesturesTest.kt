@@ -110,4 +110,22 @@ class TouchpadGesturesTest {
 
         assertEquals(listOf(primary, primary, 0), buttons())
     }
+
+    @Test
+    fun `in scroll mode one finger scrolls, and taps and tap-drags still work`() {
+        touchpad.scrollMode = true
+        touchpad.onDown(1, 100f, 100f, 0)
+        for (step in 1..4) touchpad.onMove(1, 100f, 100f + step * 10, step * 20L)
+        touchpad.onUp(1, 100)
+        assertTrue(samples.all { it.relativeX == 0f && it.relativeY == 0f && it.buttonState == 0 })
+        assertTrue(samples.sumOf { it.verticalScroll.toDouble() } > 0.0)
+
+        samples.clear()
+        tap(1000)
+        touchpad.onDown(1, 100f, 100f, 1100)
+        touchpad.onMove(1, 150f, 100f, 1150)
+        touchpad.onUp(1, 1200)
+        assertTrue(samples.any { it.relativeX > 0f && it.buttonState == primary })
+        assertTrue(samples.all { it.verticalScroll == 0f && it.horizontalScroll == 0f })
+    }
 }
