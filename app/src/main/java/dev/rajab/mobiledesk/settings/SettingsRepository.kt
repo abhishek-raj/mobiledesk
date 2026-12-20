@@ -19,6 +19,7 @@ class SettingsRepository(private val preferences: SharedPreferences) {
             if (settings.pageWidth == null) remove(KEY_PAGE_WIDTH) else putInt(KEY_PAGE_WIDTH, settings.pageWidth)
             putInt(KEY_SCALE, settings.scalePercent)
             putString(KEY_POINTER_MODE, settings.pointerMode.name)
+            putString(KEY_POINTER_SIZE, settings.pointerSize.name)
             putFloat(KEY_SENSITIVITY, settings.sensitivity)
             putBoolean(KEY_NATURAL_SCROLL, settings.naturalScroll)
             putFloat(KEY_BROWSER_FRACTION, settings.browserFraction)
@@ -43,6 +44,9 @@ class SettingsRepository(private val preferences: SharedPreferences) {
             pointerMode = preferences.getString(KEY_POINTER_MODE, null)
                 ?.let { name -> PointerMode.entries.firstOrNull { it.name == name } }
                 ?: defaults.pointerMode,
+            pointerSize = preferences.getString(KEY_POINTER_SIZE, null)
+                ?.let { name -> PointerSize.entries.firstOrNull { it.name == name } }
+                ?: defaults.pointerSize,
             sensitivity = preferences.getFloat(KEY_SENSITIVITY, defaults.sensitivity),
             naturalScroll = preferences.getBoolean(KEY_NATURAL_SCROLL, defaults.naturalScroll),
             browserFraction = preferences.getFloat(KEY_BROWSER_FRACTION, defaults.browserFraction),
@@ -65,6 +69,7 @@ class SettingsRepository(private val preferences: SharedPreferences) {
         const val KEY_PAGE_WIDTH = "page_width"
         const val KEY_SCALE = "scale_percent"
         const val KEY_POINTER_MODE = "pointer_mode"
+        const val KEY_POINTER_SIZE = "pointer_size"
         const val KEY_SENSITIVITY = "sensitivity"
         const val KEY_NATURAL_SCROLL = "natural_scroll"
         const val KEY_BROWSER_FRACTION = "browser_fraction"

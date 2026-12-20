@@ -74,8 +74,8 @@ function keys and arrows, so desktop sites and their shortcuts work as on a comp
   - The same button row in every mode, so buttons stay put when the mode changes: **Left**,
     the mode button, **Scroll**, **Right**, ▾ (layout) and ⚙. Hold Left and move to drag. **Scroll** is a
     toggle, kept across modes: one finger scrolls on the touchpad, the ball scrolls (a flick
-    scrolls on), and pushing the joystick scrolls; taps still click. Pointer speed and natural
-    scrolling are settings.
+    scrolls on), and pushing the joystick scrolls; taps still click. Pointer speed, natural
+    scrolling and the pointer's size (Small, Normal, Large, Extra large) are settings.
 - **Keyboard**: a full US desktop layout. Ctrl, Alt, Shift and Meta are sticky: tap once for
   the next key, twice quickly to lock. Caps Lock, Esc, Tab, Enter, Backspace, Insert, Delete,
   Home, End, Page Up/Down, arrows, a menu key (right-clicks at the pointer), Fn, which shows
@@ -106,7 +106,8 @@ copied by the app. The pointer is drawn over it by the app, in the shape the pag
 (hand, text beam, resize arrows, grab, progress, not-allowed, crosshair, zoom and more): Gecko
 sets a pointer icon on its view, and after each pointer event the window's views are asked
 which icon shows there, as Android does for a real mouse, so the browser's own bars keep the
-arrow.
+arrow. Every shape scales with the pointer size setting and is always drawn at the point that
+clicks; at the browser area's edges it is cut off, as desktop pointers are at the screen's.
 
 Input reaches the window the way Android delivers a real mouse, keyboard and touchscreen:
 button presses and drags as mouse touch events, hover and the wheel as generic motion events

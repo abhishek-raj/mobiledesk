@@ -31,8 +31,8 @@ import androidx.compose.ui.input.pointer.isTertiaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.rajab.mobiledesk.display.FrameSize
@@ -49,14 +49,15 @@ import dev.rajab.mobiledesk.screen.BrowserHost
  * touchscreen. A connected mouse points, clicks and scrolls directly.
  */
 @Composable
-fun BrowserArea(host: BrowserHost, modifier: Modifier = Modifier) {
+fun BrowserArea(host: BrowserHost, pointerSize: Dp, modifier: Modifier = Modifier) {
     val pageSize by host.pageSize.collectAsStateWithLifecycle()
     val pointer by host.pointer.collectAsStateWithLifecycle()
     val haptic = LocalHaptics.current
     val cursorShape by host.cursor.collectAsStateWithLifecycle()
     var areaSize by remember { mutableStateOf(IntSize.Zero) }
     val page by rememberUpdatedState(pageSize)
-    val cursorHeight = with(LocalDensity.current) { CURSOR_HEIGHT.toPx() }
+    val cursorHeight = with(LocalDensity.current) { pointerSize.toPx() }
+    // Made again when the size changes, so a new size shows at once.
     val cursor = remember(cursorHeight) { PointerCursor(cursorHeight) }
 
     LaunchedEffect(areaSize) {
@@ -96,8 +97,6 @@ fun BrowserArea(host: BrowserHost, modifier: Modifier = Modifier) {
         }
     }
 }
-
-private val CURSOR_HEIGHT = 20.dp
 
 private enum class TouchOutcome { TAP, DRAG, CANCEL }
 

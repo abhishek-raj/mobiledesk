@@ -18,6 +18,14 @@ enum class PointerMode {
     fun next(): PointerMode = entries[(ordinal + 1) % entries.size]
 }
 
+/** How tall the drawn pointer is, in dp; every pointer shape scales with it. */
+enum class PointerSize(val dp: Int) {
+    SMALL(16),
+    NORMAL(20),
+    LARGE(28),
+    EXTRA_LARGE(36),
+}
+
 /** What the screen shows below the browser; the toggle goes through them in order. */
 enum class DeskLayout {
     /** The pointer pad and the keyboard. */
@@ -57,6 +65,7 @@ data class DeskSettings(
     /** Display scaling, as on a desktop: 125 makes everything a quarter bigger. */
     val scalePercent: Int = 100,
     val pointerMode: PointerMode = PointerMode.TOUCHPAD,
+    val pointerSize: PointerSize = PointerSize.NORMAL,
     /** Pointer speed, multiplied into every pad mode. */
     val sensitivity: Float = 1f,
     /** Content follows the fingers when scrolling, as on phones. */

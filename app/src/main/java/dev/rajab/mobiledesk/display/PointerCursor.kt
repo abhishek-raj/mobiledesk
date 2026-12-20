@@ -12,7 +12,8 @@ import android.graphics.Typeface
  * The mouse pointer drawn over the page, in each [CursorShape]: the virtual screen has no
  * pointer of its own. Shapes are white with a black outline, as desktop pointers are, and drawn
  * in units of about a twentieth of the arrow's height, with the hotspot (the point that clicks)
- * at the origin.
+ * at the origin, so every shape, outline included, scales with [heightPx]. Each is drawn at its
+ * hotspot, and cut off at the browser area's edges as desktop pointers are at the screen's.
  */
 class PointerCursor(heightPx: Float) {
     private val scale = heightPx / ARROW_HEIGHT

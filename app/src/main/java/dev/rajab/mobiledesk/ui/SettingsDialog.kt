@@ -48,6 +48,7 @@ import dev.rajab.mobiledesk.display.PageSize
 import dev.rajab.mobiledesk.input.HapticStrength
 import dev.rajab.mobiledesk.settings.DeskSettings
 import dev.rajab.mobiledesk.settings.PointerMode
+import dev.rajab.mobiledesk.settings.PointerSize
 import kotlin.math.roundToInt
 
 /** Every setting, applied as it changes. */
@@ -119,6 +120,27 @@ fun SettingsDialog(
                             selected = settings.pointerMode == mode,
                             onClick = { onChange { it.copy(pointerMode = mode) } },
                             label = { Text(stringResource(modeLabel(mode))) },
+                        )
+                    }
+                }
+                Section(stringResource(R.string.settings_pointer_size))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for (size in PointerSize.entries) {
+                        FilterChip(
+                            selected = settings.pointerSize == size,
+                            onClick = { onChange { it.copy(pointerSize = size) } },
+                            label = {
+                                Text(
+                                    stringResource(
+                                        when (size) {
+                                            PointerSize.SMALL -> R.string.settings_pointer_small
+                                            PointerSize.NORMAL -> R.string.settings_pointer_normal
+                                            PointerSize.LARGE -> R.string.settings_pointer_large
+                                            PointerSize.EXTRA_LARGE -> R.string.settings_pointer_extra_large
+                                        },
+                                    ),
+                                )
+                            },
                         )
                     }
                 }

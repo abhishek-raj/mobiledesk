@@ -18,6 +18,11 @@
     <string name="settings_page_size">Pages see a %1$d × %2$d desktop.</string>
     <string name="settings_zoom_hint">Scale enlarges everything, as a desktop\'s display scaling does. Ctrl+plus and Ctrl+minus (or + and − beside the address) zoom the current site only.</string>
     <string name="settings_pointer_mode">Pointer pad</string>
+    <string name="settings_pointer_size">Pointer size</string>
+    <string name="settings_pointer_small">Small</string>
+    <string name="settings_pointer_normal">Normal</string>
+    <string name="settings_pointer_large">Large</string>
+    <string name="settings_pointer_extra_large">Extra large</string>
     <string name="settings_sensitivity">Pointer speed: %1$s×</string>
     <string name="settings_natural_scroll">Natural scrolling (content follows the fingers)</string>
     <string name="settings_browser_height">Browser height: %1$d%% of the screen</string>

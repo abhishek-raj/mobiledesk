@@ -72,7 +72,7 @@ fun DeskScreen(container: AppContainer, version: String) {
                 // The area's new size reaches the browser, which tells pages the new screen size.
                 val browserOnly = layout == DeskLayout.BROWSER_ONLY
                 Box(Modifier.fillMaxWidth().height(if (browserOnly) browserHeight - RESTORE_STRIP_HEIGHT else browserHeight)) {
-                    BrowserArea(container.host, Modifier.fillMaxSize())
+                    BrowserArea(container.host, settings.pointerSize.dp.dp, Modifier.fillMaxSize())
                 }
                 if (browserOnly) RestoreStrip(Modifier.fillMaxWidth().height(RESTORE_STRIP_HEIGHT), onClick = nextLayout)
                 if (layout != DeskLayout.BROWSER_ONLY) {

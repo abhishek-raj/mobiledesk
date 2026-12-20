@@ -35,6 +35,12 @@ of anything that does not.
    Scroll on: rolling scrolls and a flick keeps scrolling, slowing down. Scroll off: back to
    moving the pointer.
 10. ⚙ Pointer speed: changes speed in every mode. Natural scrolling off reverses the touchpad.
+    ⚙ Pointer size Small / Normal / Large / Extra large: the pointer changes size at once, in
+    every shape (arrow, hand over links, text beam over text, resize arrows), the click still
+    landing at its tip or centre; text carets in fields and the link bubble keep their size.
+    At Extra large, move to each edge and corner of the page: every shape stays where it is
+    (never mirrored or moved) and is cut off at the edge, its tip or centre still exactly where
+    a click lands; a scrollbar at the right edge can still be dragged.
 
 ## Touching the page
 
