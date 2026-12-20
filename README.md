@@ -31,6 +31,12 @@ function keys and arrows, so desktop sites and their shortcuts work as on a comp
   Options (in a tab), Remove (after asking), "Get extensions" and "Check for updates"
   (also done by itself once a day). uBlock Origin comes preinstalled as the ad blocker;
   it can be turned off or removed like any other, and stays removed.
+- **Links from other apps**: MobileDesk is a browser Android can offer for web links and set
+  as the default (⚙ → "Set as default browser"). A link, shared link or text, a web search or
+  "Search with MobileDesk" on selected text opens in a new tab of the window shown, also on a
+  cold start, after the saved tabs are back. Only http and https addresses are opened; other
+  text is searched for, so other apps cannot run `javascript:` or `data:` addresses or open
+  files.
 - **Desktop size**: the width defaults to the standard desktop width (1280, 1920, 2560 or 3840)
   nearest the browser area's width in phone pixels; the height follows the area's shape.
   Settings pick another width and a display scale (100–200%), which enlarges everything as a

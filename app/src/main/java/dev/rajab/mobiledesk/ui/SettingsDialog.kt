@@ -1,5 +1,10 @@
 package dev.rajab.mobiledesk.ui
 
+import android.app.role.RoleManager
+import android.content.Intent
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
@@ -10,6 +15,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -140,6 +146,9 @@ fun SettingsDialog(
                 extensionsSection()
 
                 HorizontalDivider()
+                DefaultBrowser()
+
+                HorizontalDivider()
                 Hint(stringResource(R.string.settings_about, version))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                     TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) }
@@ -254,4 +263,28 @@ private fun FlowRowButtons(buttons: List<Pair<String, () -> Unit>>, enabled: Boo
             OutlinedButton(onClick = onClick, enabled = enabled) { Text(label) }
         }
     }
+}
+
+/** Offers to make MobileDesk the default browser, through Android's role request, until it is. */
+@Composable
+private fun DefaultBrowser() {
+    val context = LocalContext.current
+    val roles = remember { context.getSystemService(RoleManager::class.java) }
+    fun isDefault() = roles?.isRoleHeld(RoleManager.ROLE_BROWSER) == true
+    var isDefault by remember { mutableStateOf(isDefault()) }
+    val request = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { isDefault = isDefault() }
+    if (isDefault) {
+        Hint(stringResource(R.string.settings_default_browser_done))
+        return
+    }
+    OutlinedButton(
+        onClick = {
+            if (roles != null && roles.isRoleAvailable(RoleManager.ROLE_BROWSER)) {
+                request.launch(roles.createRequestRoleIntent(RoleManager.ROLE_BROWSER))
+            } else {
+                runCatching { context.startActivity(Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)) }
+            }
+        },
+    ) { Text(stringResource(R.string.settings_default_browser)) }
+    Hint(stringResource(R.string.settings_default_browser_hint))
 }

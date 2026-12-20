@@ -374,11 +374,16 @@ class BrowserSession(
     /** What to save so this tab can be restored later. */
     fun toSaved(): SavedTab {
         val state = page.value
-        return SavedTab(url = state.url, title = state.title, state = latestState())
+        return SavedTab(url = state.url.ifEmpty { requestedUrl.orEmpty() }, title = state.title, state = latestState())
     }
+
+    // What was last asked to load, saved until Gecko reports where the page is, so a tab saved
+    // in between (e.g. at a cold start) is not restored blank.
+    private var requestedUrl: String? = null
 
     fun load(url: String) {
         ensureOpen()
+        requestedUrl = url
         session.loadUri(url)
     }
 

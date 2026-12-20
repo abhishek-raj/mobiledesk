@@ -92,6 +92,10 @@
     <string name="ext_perm_other">Use “%1$s”</string>
     <string name="ext_data_none">The developer says this extension doesn’t collect data.</string>
     <string name="ext_data_collected">The developer says this extension collects: %1$s</string>
+    <string name="process_text_search">Search with MobileDesk</string>
+    <string name="settings_default_browser">Set as default browser</string>
+    <string name="settings_default_browser_hint">Links from other apps then open in MobileDesk, in a new tab.</string>
+    <string name="settings_default_browser_done">MobileDesk is the default browser: links from other apps open here, in a new tab.</string>
     <string name="settings_about">MobileDesk %1$s · Apache License 2.0 · uses GeckoView (MPL 2.0)</string>
 
     <string name="dialog_site_says">%1$s says</string>

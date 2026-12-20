@@ -108,6 +108,26 @@ class BrowserHost(
         _shown.value = window
         window.setShown(surface != null)
         browser.setFocusedWindow(window)
+        openPendingLinks(window)
+    }
+
+    // Links from other apps that came before the browser had a window to show, e.g. on a cold start.
+    private val pendingLinks = mutableListOf<String>()
+
+    /**
+     * Opens [url] (from another app) in a new, selected tab of the window shown; on a cold start,
+     * once the browser has restored its windows and shows one.
+     */
+    fun openLink(url: String) {
+        val window = shown
+        if (window == null) pendingLinks += url else window.newTab(url)
+    }
+
+    private fun openPendingLinks(window: TabbedWindow) {
+        if (pendingLinks.isEmpty()) return
+        val links = pendingLinks.toList()
+        pendingLinks.clear()
+        links.forEach(window::newTab)
     }
 
     override fun screenOf(window: TabbedWindow): String? = if (window === shown) SCREEN else null
