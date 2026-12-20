@@ -65,14 +65,21 @@ of anything that does not.
     Ctrl+plus zooms only the site.
 20. Browser height 70%: the browser grows, the pad shrinks, the keyboard stays whole; the
     screen height pages see follows.
-21. The phone's Back goes back in the page; with no history it leaves the app. Open it again:
+21. ▾ beside Fn: the keyboard goes, the pad keeps its size and the browser grows into the
+    space; the button row is unchanged. ▾ on the pad's row: the whole screen is the browser,
+    with a thin ▴ strip below it that covers no part of the page; taps and drags on the page still click and scroll,
+    long press right-clicks. ▴: pad and keyboard are back. The screen size page (step 18)
+    shows the new height after each change, without reloading. Restart the app: the layout
+    chosen is kept. Connect a Bluetooth keyboard: Pad only shows; its own choice is kept
+    separately, and disconnecting brings back the one without it.
+22. The phone's Back goes back in the page; with no history it leaves the app. Open it again:
     the same tabs and page, still scrolled where they were.
 
 ## Windows, downloads, restore
 
-22. Ctrl+N: a new window shows; Ctrl+Alt+← / →: switches between windows; Ctrl+Shift+W closes one.
-23. Right-click an image → Save image: the bar says saved to Downloads/MobileDesk.
-24. A page's upload button opens Android's file picker; the chosen file is uploaded.
-25. Force stop the app and reopen: windows and tabs come back.
-26. A connected Bluetooth keyboard types and its shortcuts work; a connected mouse points,
+23. Ctrl+N: a new window shows; Ctrl+Alt+← / →: switches between windows; Ctrl+Shift+W closes one.
+24. Right-click an image → Save image: the bar says saved to Downloads/MobileDesk.
+25. A page's upload button opens Android's file picker; the chosen file is uploaded.
+26. Force stop the app and reopen: windows and tabs come back.
+27. A connected Bluetooth keyboard types and its shortcuts work; a connected mouse points,
     clicks and scrolls on the page.

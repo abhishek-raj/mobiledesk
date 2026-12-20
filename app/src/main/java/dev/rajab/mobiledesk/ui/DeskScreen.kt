@@ -1,47 +1,87 @@
 package dev.rajab.mobiledesk.ui
 
+import android.content.res.Configuration
+import android.view.HapticFeedbackConstants
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.rajab.mobiledesk.AppContainer
 import dev.rajab.mobiledesk.display.PageSize
 import dev.rajab.mobiledesk.input.MouseButton
+import dev.rajab.mobiledesk.settings.DeskLayout
 
-/** The browser on top; the pointer pad and the keyboard below it, always shown. */
+/**
+ * The browser on top; below it the pointer pad and the keyboard, the pad alone, or nothing, as
+ * the [DeskLayout] chosen says. A connected hardware keyboard has its own choice, the pad alone
+ * at first.
+ */
 @Composable
 fun DeskScreen(container: AppContainer, version: String) {
     val settings by container.settingsRepository.settings.collectAsStateWithLifecycle()
     val pageSize by container.host.pageSize.collectAsStateWithLifecycle()
     var showSettings by rememberSaveable { mutableStateOf(false) }
+    val configuration = LocalConfiguration.current
+    val hardwareKeyboard = configuration.keyboard == Configuration.KEYBOARD_QWERTY &&
+        configuration.hardKeyboardHidden == Configuration.HARDKEYBOARDHIDDEN_NO
+    val layout = settings.layoutFor(hardwareKeyboard)
+    val nextLayout = { container.settingsRepository.update { it.withLayout(hardwareKeyboard, layout.next()) } }
 
-    Column(Modifier.fillMaxSize().background(Color.Black).safeDrawingPadding()) {
-        BrowserArea(container.host, Modifier.fillMaxWidth().weight(settings.browserFraction))
-        Column(Modifier.fillMaxWidth().weight(1f - settings.browserFraction).background(MaterialTheme.colorScheme.surfaceContainer)) {
-            PointerPadArea(
-                pad = container.pad,
-                mode = settings.pointerMode,
-                onModeChange = { mode -> container.settingsRepository.update { it.copy(pointerMode = mode) } },
-                onOpenSettings = { showSettings = true },
-                modifier = Modifier.fillMaxWidth().weight(1f),
-            )
-            DesktopKeyboard(
-                keyboard = container.keyboard,
-                functionKeys = settings.functionKeys,
-                onToggleFunctionKeys = { container.settingsRepository.update { it.copy(functionKeys = !it.functionKeys) } },
-                onMenuKey = { container.host.click(MouseButton.SECONDARY) },
-                modifier = Modifier.fillMaxWidth(),
-            )
+    BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black).safeDrawingPadding()) {
+        val browserHeight = layout.browserHeight(
+            total = maxHeight.value,
+            fraction = settings.browserFraction,
+            keyboard = keyboardHeight(settings.functionKeys).value,
+            minPad = MIN_PAD_HEIGHT.value,
+        ).dp
+        Column(Modifier.fillMaxSize()) {
+            // The area's new size reaches the browser, which tells pages the new screen size.
+            val browserOnly = layout == DeskLayout.BROWSER_ONLY
+            Box(Modifier.fillMaxWidth().height(if (browserOnly) browserHeight - RESTORE_STRIP_HEIGHT else browserHeight)) {
+                BrowserArea(container.host, Modifier.fillMaxSize())
+            }
+            if (browserOnly) RestoreStrip(Modifier.fillMaxWidth().height(RESTORE_STRIP_HEIGHT), onClick = nextLayout)
+            if (layout != DeskLayout.BROWSER_ONLY) {
+                Column(Modifier.fillMaxWidth().weight(1f).background(MaterialTheme.colorScheme.surfaceContainer)) {
+                    PointerPadArea(
+                        pad = container.pad,
+                        mode = settings.pointerMode,
+                        onModeChange = { mode -> container.settingsRepository.update { it.copy(pointerMode = mode) } },
+                        onOpenSettings = { showSettings = true },
+                        onNextLayout = nextLayout,
+                        modifier = Modifier.fillMaxWidth().weight(1f),
+                    )
+                    if (layout == DeskLayout.FULL) {
+                        DesktopKeyboard(
+                            keyboard = container.keyboard,
+                            functionKeys = settings.functionKeys,
+                            onToggleFunctionKeys = { container.settingsRepository.update { it.copy(functionKeys = !it.functionKeys) } },
+                            onMenuKey = { container.host.click(MouseButton.SECONDARY) },
+                            onHide = nextLayout,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                }
+            }
         }
     }
 
@@ -54,5 +94,27 @@ fun DeskScreen(container: AppContainer, version: String) {
             onChange = container.settingsRepository::update,
             onDismiss = { showSettings = false },
         )
+    }
+}
+
+/** The pad keeps at least this much room when the keyboard is hidden. */
+private val MIN_PAD_HEIGHT = 160.dp
+
+/** Below the page when it has the rest of the screen, so it covers nothing; brings the pad and keyboard back. */
+private val RESTORE_STRIP_HEIGHT = 28.dp
+
+@Composable
+private fun RestoreStrip(modifier: Modifier, onClick: () -> Unit) {
+    val view = LocalView.current
+    Box(
+        modifier
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .clickable {
+                view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                onClick()
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Text("▴", color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
     }
 }

@@ -17,6 +17,38 @@ enum class PointerMode {
     fun next(): PointerMode = entries[(ordinal + 1) % entries.size]
 }
 
+/** What the screen shows below the browser; the toggle goes through them in order. */
+enum class DeskLayout {
+    /** The pointer pad and the keyboard. */
+    FULL,
+
+    /** The pointer pad only; the browser takes the keyboard's place. */
+    PAD_ONLY,
+
+    /** Only the browser, with a handle to bring the rest back. */
+    BROWSER_ONLY,
+    ;
+
+    fun next(): DeskLayout = entries[(ordinal + 1) % entries.size]
+
+    /**
+     * The browser's height in this layout, for a screen [total] high: [fraction] of it with the
+     * pad and keyboard, as tall again as the [keyboard] without it (keeping at least [minPad]
+     * for the pad), and all of it alone. Any unit, as long as all are the same.
+     */
+    fun browserHeight(total: Float, fraction: Float, keyboard: Float, minPad: Float): Float {
+        val withKeyboard = total * fraction
+        return when (this) {
+            FULL -> withKeyboard
+            PAD_ONLY -> {
+                val pad = (total - withKeyboard - keyboard).coerceAtLeast(minPad).coerceAtMost(total - withKeyboard)
+                total - pad
+            }
+            BROWSER_ONLY -> total
+        }
+    }
+}
+
 /** MobileDesk's settings, all applied at once and kept across restarts. */
 data class DeskSettings(
     /** The desktop width pages see, before scaling; null picks the one nearest to the phone's. */
@@ -32,7 +64,18 @@ data class DeskSettings(
     val browserFraction: Float = 0.5f,
     /** The F1-F12 row above the keyboard. */
     val functionKeys: Boolean = false,
+    /** The layout chosen without a hardware keyboard. */
+    val layout: DeskLayout = DeskLayout.FULL,
+    /** The layout chosen while a hardware keyboard is connected: the on-screen one is not needed. */
+    val layoutWithKeyboard: DeskLayout = DeskLayout.PAD_ONLY,
 ) {
+    /** The layout to show, with or without a [hardwareKeyboard]. */
+    fun layoutFor(hardwareKeyboard: Boolean): DeskLayout = if (hardwareKeyboard) layoutWithKeyboard else layout
+
+    /** Chooses [layout] for when there is a [hardwareKeyboard], or when there is not. */
+    fun withLayout(hardwareKeyboard: Boolean, layout: DeskLayout): DeskSettings =
+        if (hardwareKeyboard) copy(layoutWithKeyboard = layout) else copy(layout = layout)
+
     /** Keeps every value in its allowed range, e.g. after reading old or edited preferences. */
     fun sanitized(): DeskSettings = copy(
         pageWidth = pageWidth?.takeIf { it in PageSize.WIDTHS },

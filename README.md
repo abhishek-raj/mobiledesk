@@ -35,18 +35,24 @@ function keys and arrows, so desktop sites and their shortcuts work as on a comp
   - *Trackball*: roll the pointer with the finger and flick to send it gliding; it slows down by
     friction. Touch to stop it, tap to click.
   - The same button row in every mode, so buttons stay put when the mode changes: **Left**,
-    the mode button, **Scroll**, **Right** and ⚙. Hold Left and move to drag. **Scroll** is a
+    the mode button, **Scroll**, **Right**, ▾ (layout) and ⚙. Hold Left and move to drag. **Scroll** is a
     toggle, kept across modes: one finger scrolls on the touchpad, the ball scrolls (a flick
     scrolls on), and pushing the joystick scrolls; taps still click. Pointer speed and natural
     scrolling are settings.
 - **Keyboard**: a full US desktop layout. Ctrl, Alt, Shift and Meta are sticky: tap once for
   the next key, twice quickly to lock. Caps Lock, Esc, Tab, Enter, Backspace, Insert, Delete,
-  Home, End, Page Up/Down, arrows, a menu key (right-clicks at the pointer) and Fn, which shows
-  the F1–F12 row. Held keys repeat. A connected Bluetooth or USB keyboard and mouse work too.
+  Home, End, Page Up/Down, arrows, a menu key (right-clicks at the pointer), Fn, which shows
+  the F1–F12 row, and ▾, which hides the keyboard. Held keys repeat. A connected Bluetooth or USB keyboard and mouse work too.
 - **Touching the page**: a tap moves the pointer there and clicks; a drag scrolls the page like
   a finger on a touchscreen (with fling); a long press right-clicks.
-- **Layout**: portrait only. The browser takes half the screen by default; settings change
-  that between 30% and 75%. The ⚙ button on the pad opens the settings.
+- **Layout**: portrait only, in three layouts that ▾ (on the pad's button row, and beside Fn
+  on the keyboard) goes through: *Full* (pad and keyboard), *Pad only* (the browser takes the
+  keyboard's place) and *Browser only* (the whole screen but a thin ▴ strip at the bottom, which
+  brings the pad and keyboard back, and touching the page still taps, scrolls and
+  right-clicks). The choice is kept; with a hardware keyboard connected there is a separate
+  choice, Pad only at first. Pages see the browser's new size at once. With the keyboard, the
+  browser takes half the screen by default; settings change that between 30% and 75%. The ⚙
+  button on the pad opens the settings.
 
 ## How it works
 

@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -38,8 +39,9 @@ import dev.rajab.mobiledesk.input.OnScreenKeyboard
 import dev.rajab.mobiledesk.input.StickyModifiers
 
 /**
- * A full desktop keyboard, always shown: the F1-F12 row if [functionKeys], a row of navigation
- * keys, then a US layout with sticky Ctrl, Meta, Alt and Shift, Caps Lock and the arrows.
+ * A full desktop keyboard: the F1-F12 row if [functionKeys], a row of navigation keys (and ▾,
+ * which hides the keyboard, [onHide]), then a US layout with sticky Ctrl, Meta, Alt and Shift,
+ * Caps Lock and the arrows. It is [keyboardHeight] tall.
  */
 @Composable
 fun DesktopKeyboard(
@@ -47,22 +49,34 @@ fun DesktopKeyboard(
     functionKeys: Boolean,
     onToggleFunctionKeys: () -> Unit,
     onMenuKey: () -> Unit,
+    onHide: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // Sticky modifiers also apply to clicks, so none may stay on unseen once the keyboard is hidden.
+    DisposableEffect(keyboard) { onDispose { keyboard.modifiers.clear() } }
     val modifierStates by keyboard.modifiers.states.collectAsStateWithLifecycle()
     val capsLock by keyboard.capsLock.collectAsStateWithLifecycle()
     val shift = modifierStates[StickyModifiers.Modifier.SHIFT] != StickyModifiers.State.OFF
-    Column(modifier.padding(horizontal = 2.dp, vertical = 2.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-        if (functionKeys) KeyRow(KeyboardLayout.FUNCTION_ROW, SMALL_ROW_HEIGHT, keyboard, modifierStates, shift, capsLock, functionKeys, onToggleFunctionKeys, onMenuKey)
-        KeyRow(KeyboardLayout.NAVIGATION_ROW, SMALL_ROW_HEIGHT, keyboard, modifierStates, shift, capsLock, functionKeys, onToggleFunctionKeys, onMenuKey)
+    Column(modifier.padding(horizontal = 2.dp, vertical = PADDING), verticalArrangement = Arrangement.spacedBy(GAP)) {
+        if (functionKeys) KeyRow(KeyboardLayout.FUNCTION_ROW, SMALL_ROW_HEIGHT, keyboard, modifierStates, shift, capsLock, functionKeys, onToggleFunctionKeys, onMenuKey, onHide)
+        KeyRow(KeyboardLayout.NAVIGATION_ROW, SMALL_ROW_HEIGHT, keyboard, modifierStates, shift, capsLock, functionKeys, onToggleFunctionKeys, onMenuKey, onHide)
         for (row in KeyboardLayout.MAIN_ROWS) {
-            KeyRow(row, ROW_HEIGHT, keyboard, modifierStates, shift, capsLock, functionKeys, onToggleFunctionKeys, onMenuKey)
+            KeyRow(row, ROW_HEIGHT, keyboard, modifierStates, shift, capsLock, functionKeys, onToggleFunctionKeys, onMenuKey, onHide)
         }
     }
 }
 
 private val ROW_HEIGHT = 37.dp
 private val SMALL_ROW_HEIGHT = 30.dp
+private val PADDING = 2.dp
+private val GAP = 3.dp
+
+/** How tall [DesktopKeyboard] is, with or without the F1-F12 row. */
+fun keyboardHeight(functionKeys: Boolean): Dp {
+    val rows = KeyboardLayout.MAIN_ROWS.size
+    val small = if (functionKeys) 2 else 1
+    return PADDING * 2 + ROW_HEIGHT * rows + SMALL_ROW_HEIGHT * small + GAP * (rows + small - 1)
+}
 
 @Composable
 private fun KeyRow(
@@ -75,6 +89,7 @@ private fun KeyRow(
     functionKeys: Boolean,
     onToggleFunctionKeys: () -> Unit,
     onMenuKey: () -> Unit,
+    onHide: () -> Unit,
 ) {
     Row(Modifier.fillMaxWidth().height(height), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
         for (key in keys) {
@@ -104,6 +119,9 @@ private fun KeyRow(
                 }
                 is DeskKey.Menu -> KeyCell("☰", Highlight.NONE, cell) { down ->
                     if (down) onMenuKey()
+                }
+                is DeskKey.Hide -> KeyCell("▾", Highlight.NONE, cell) { down ->
+                    if (down) onHide()
                 }
             }
         }

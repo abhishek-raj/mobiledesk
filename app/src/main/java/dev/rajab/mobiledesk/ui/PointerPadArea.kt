@@ -49,8 +49,9 @@ import dev.rajab.mobiledesk.input.PointerPad
 import dev.rajab.mobiledesk.settings.PointerMode
 
 /**
- * The pointer pad in its [mode], with a row of buttons that is the same in every mode, so they
- * stay under the thumb: Left, the mode switch, the Scroll toggle, Right and settings.
+ * The pointer pad in its [mode], with a row of buttons that is the same in every mode and
+ * layout, so they stay under the thumb: Left, the mode switch, the Scroll toggle, Right, ▾
+ * (shows less below the browser, [onNextLayout]) and settings.
  */
 @Composable
 fun PointerPadArea(
@@ -58,6 +59,7 @@ fun PointerPadArea(
     mode: PointerMode,
     onModeChange: (PointerMode) -> Unit,
     onOpenSettings: () -> Unit,
+    onNextLayout: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val scrollMode by pad.scrollMode.collectAsStateWithLifecycle()
@@ -70,7 +72,8 @@ fun PointerPadArea(
                 pad.setScrollMode(!scrollMode)
             }
             MouseButton(stringResource(R.string.mouse_right), MotionEvent.BUTTON_SECONDARY, pad, Modifier.weight(1.2f))
-            PadButton("⚙", highlighted = false, Modifier.width(48.dp)) { onOpenSettings() }
+            PadButton("▾", highlighted = false, Modifier.width(40.dp)) { onNextLayout() }
+            PadButton("⚙", highlighted = false, Modifier.width(44.dp)) { onOpenSettings() }
         }
     }
 }

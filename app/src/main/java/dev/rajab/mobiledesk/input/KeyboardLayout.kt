@@ -25,6 +25,9 @@ sealed interface DeskKey {
 
     /** The context-menu key: right-clicks where the pointer is. */
     data class Menu(override val weight: Float = 1f) : DeskKey
+
+    /** Hides the keyboard, see [dev.rajab.mobiledesk.settings.DeskLayout]. */
+    data class Hide(override val weight: Float = 1f) : DeskKey
 }
 
 /**
@@ -42,14 +45,15 @@ object KeyboardLayout {
         (1..12).map { DeskKey.Action("F$it", KeyEvent.KEYCODE_F1 + it - 1, weight = 15f / 12) }
 
     val NAVIGATION_ROW: List<DeskKey> = listOf(
-        DeskKey.Action("Esc", KeyEvent.KEYCODE_ESCAPE, 15f / 8),
-        DeskKey.Fn(15f / 8),
-        DeskKey.Action("Ins", KeyEvent.KEYCODE_INSERT, 15f / 8),
-        DeskKey.Action("Home", KeyEvent.KEYCODE_MOVE_HOME, 15f / 8),
-        DeskKey.Action("End", KeyEvent.KEYCODE_MOVE_END, 15f / 8),
-        DeskKey.Action("PgUp", KeyEvent.KEYCODE_PAGE_UP, 15f / 8),
-        DeskKey.Action("PgDn", KeyEvent.KEYCODE_PAGE_DOWN, 15f / 8),
-        DeskKey.Action("Del", KeyEvent.KEYCODE_FORWARD_DEL, 15f / 8),
+        DeskKey.Action("Esc", KeyEvent.KEYCODE_ESCAPE, 15f / 9),
+        DeskKey.Fn(15f / 9),
+        DeskKey.Hide(15f / 9),
+        DeskKey.Action("Ins", KeyEvent.KEYCODE_INSERT, 15f / 9),
+        DeskKey.Action("Home", KeyEvent.KEYCODE_MOVE_HOME, 15f / 9),
+        DeskKey.Action("End", KeyEvent.KEYCODE_MOVE_END, 15f / 9),
+        DeskKey.Action("PgUp", KeyEvent.KEYCODE_PAGE_UP, 15f / 9),
+        DeskKey.Action("PgDn", KeyEvent.KEYCODE_PAGE_DOWN, 15f / 9),
+        DeskKey.Action("Del", KeyEvent.KEYCODE_FORWARD_DEL, 15f / 9),
     )
 
     val MAIN_ROWS: List<List<DeskKey>> = listOf(

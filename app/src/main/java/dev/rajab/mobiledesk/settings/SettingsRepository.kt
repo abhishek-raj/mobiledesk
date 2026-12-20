@@ -22,6 +22,8 @@ class SettingsRepository(private val preferences: SharedPreferences) {
             putBoolean(KEY_NATURAL_SCROLL, settings.naturalScroll)
             putFloat(KEY_BROWSER_FRACTION, settings.browserFraction)
             putBoolean(KEY_FUNCTION_KEYS, settings.functionKeys)
+            putString(KEY_LAYOUT, settings.layout.name)
+            putString(KEY_LAYOUT_WITH_KEYBOARD, settings.layoutWithKeyboard.name)
         }
         _settings.value = settings
     }
@@ -38,8 +40,13 @@ class SettingsRepository(private val preferences: SharedPreferences) {
             naturalScroll = preferences.getBoolean(KEY_NATURAL_SCROLL, defaults.naturalScroll),
             browserFraction = preferences.getFloat(KEY_BROWSER_FRACTION, defaults.browserFraction),
             functionKeys = preferences.getBoolean(KEY_FUNCTION_KEYS, defaults.functionKeys),
+            layout = layout(KEY_LAYOUT) ?: defaults.layout,
+            layoutWithKeyboard = layout(KEY_LAYOUT_WITH_KEYBOARD) ?: defaults.layoutWithKeyboard,
         ).sanitized()
     }
+
+    private fun layout(key: String): DeskLayout? =
+        preferences.getString(key, null)?.let { name -> DeskLayout.entries.firstOrNull { it.name == name } }
 
     private companion object {
         const val KEY_PAGE_WIDTH = "page_width"
@@ -49,5 +56,7 @@ class SettingsRepository(private val preferences: SharedPreferences) {
         const val KEY_NATURAL_SCROLL = "natural_scroll"
         const val KEY_BROWSER_FRACTION = "browser_fraction"
         const val KEY_FUNCTION_KEYS = "function_keys"
+        const val KEY_LAYOUT = "layout"
+        const val KEY_LAYOUT_WITH_KEYBOARD = "layout_with_keyboard"
     }
 }
