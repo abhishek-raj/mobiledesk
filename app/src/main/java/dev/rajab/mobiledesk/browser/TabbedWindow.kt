@@ -2,6 +2,7 @@ package dev.rajab.mobiledesk.browser
 
 import android.content.Context
 import android.os.Handler
+import android.os.SystemClock
 import android.os.Looper
 import dev.rajab.mobiledesk.display.FrameSize
 import dev.rajab.mobiledesk.screen.VirtualScreen
@@ -103,6 +104,30 @@ class TabbedWindow(
     /** Whether this window is shown and someone can see it, so its page should run. */
     fun setShown(isShown: Boolean) {
         shown = isShown
+        // A page whose process went while out of sight comes back when seen.
+        if (isShown) selectedTab?.takeIf { it.isCrashed }?.ensureOpen()
+        applyActivity()
+    }
+
+    override fun onProcessGone(tab: BrowserSession) {
+        val now = SystemClock.elapsedRealtime()
+        val onScreen = shown && tab === tabList.selected
+        if (!CrashRecovery.shouldReopen(onScreen, tab.lastAutoReopenMs, now)) return
+        tab.lastAutoReopenMs = now
+        // Once GeckoView is done with the closed session.
+        mainHandler.post { if (tab === tabList.selected && tab.isCrashed) tab.ensureOpen() }
+    }
+
+    // The page view lets go of the dead session first, as switching tabs does: a session reopened
+    // while still in the view stays blank.
+    override fun onReopening(tab: BrowserSession) {
+        if (view.isShowing(tab)) view.showTab(null)
+    }
+
+    override fun onReopened(tab: BrowserSession) {
+        if (tab !== tabList.selected) return
+        view.showTab(tab)
+        input.refreshCursor()
         applyActivity()
     }
 

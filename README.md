@@ -17,7 +17,10 @@ function keys and arrows, so desktop sites and their shortcuts work as on a comp
   (Alt+←/→), reload (F5), full screen (F11), right-click menu (open in new tab, save, copy
   link/image, search), copy and paste (Ctrl+C/X/V), downloads to Downloads/MobileDesk, uploads,
   page dialogs, sign-in prompts, DRM (asks first), HTTPS-only with an error page, tracking
-  protection, site isolation. Windows and tabs are restored when the app starts again.
+  protection, site isolation. Windows and tabs are restored when the app starts again. A tab
+  whose page process crashed or was ended by Android (e.g. short of memory) shows ⚠ in the tab
+  strip and reopens where it was when shown, reloaded or selected; the tab on screen reopens
+  by itself, at most once every 30 seconds so a page that keeps crashing waits for Reload.
 - **Ad blocker**: uBlock Origin, bundled and installed on the first start. Its button at the
   right of the address bar shows how much it blocked on the page and opens its popup (turn it
   off for a site, element picker, more); Esc or a click beside the popup closes it. A settings

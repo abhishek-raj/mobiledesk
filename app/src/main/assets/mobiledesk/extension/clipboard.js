@@ -7,7 +7,7 @@
   // empty. Instead this tells MobileDesk what was copied or cut here, and
   // pastes the text MobileDesk sends into the focused field of whichever frame has focus.
 
-  const port = browser.runtime.connectNative("mobiledesk-clipboard");
+  const port = browser.runtime.connectNative("mobiledesk_clipboard");
 
   function selectedText() {
     const active = document.activeElement;

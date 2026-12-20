@@ -48,7 +48,9 @@ of anything that does not.
     right characters (`!@#` with Shift; labels change).
 14. Ctrl once (highlighted) then T: a new tab; Ctrl twice (locked) stays on until tapped.
 15. Ctrl+W, Ctrl+Shift+T, Ctrl+Tab, Ctrl+1, Alt+←/→, F5, Ctrl+F then F3, F11, Esc.
-16. Select text in a page, Ctrl+C; click a text field, Ctrl+V: pasted. The ☰ key opens the menu
+16. Select text in a page, Ctrl+C; click a text field, Ctrl+V: pasted. A site's own "Copy"
+    button (e.g. on GitHub code) also fills MobileDesk's clipboard: paste it in the address bar.
+    Logcat shows no `connectNative` type error. The ☰ key opens the menu
     at the pointer. Held Backspace and arrows repeat. Fn shows and hides F1–F12.
 17. Type into a page's text field (e.g. a search box) and a sign-in dialog.
 
@@ -81,26 +83,33 @@ of anything that does not.
 24. Right-click an image → Save image: the bar says saved to Downloads/MobileDesk.
 25. A page's upload button opens Android's file picker; the chosen file is uploaded.
 26. Force stop the app and reopen: windows and tabs come back.
-27. A connected Bluetooth keyboard types and its shortcuts work; a connected mouse points,
+27. Crashed tab: open a page, then a second tab with `about:crashcontent` (Gecko's test page
+    that crashes its page process). The tab reopens by itself once; if it crashes again within
+    30 seconds it stays ⚠ with a blank page. Reload (button, F5 or Ctrl+R) then reopens it,
+    as selecting another tab and back does; so does typing an address or Alt+Home on the ⚠
+    tab, or closing another tab beside it. Back takes it to the earlier page. Tabs ended by
+    Android in the background (many heavy tabs) show ⚠ and reopen when selected; leaving the
+    app and coming back reopens the shown one.
+28. A connected Bluetooth keyboard types and its shortcuts work; a connected mouse points,
     clicks and scrolls on the page.
 
 ## Ad blocker
 
-28. First start (or after clearing the app's data), with the internet on: ⚙ shows "uBlock
+29. First start (or after clearing the app's data), with the internet on: ⚙ shows "uBlock
     Origin 1.77.4" under the ad blocker switch within a few seconds, and a uBlock Origin
     button appears at the right of the address bar. No permission question is shown.
-29. https://d3ward.github.io/toolz/adblock (or https://adblock-tester.com,
+30. https://d3ward.github.io/toolz/adblock (or https://adblock-tester.com,
     https://canyoublockit.com/testing/) scores high; a news site shows no ads. The button's
     badge counts what was blocked on the page, per tab.
-30. The button opens uBlock Origin's popup under it, for the page shown: the big power button
+31. The button opens uBlock Origin's popup under it, for the page shown: the big power button
     turns blocking off for that site (reload: ads come back), the gear opens the dashboard in
     a new tab. Esc, a click beside the popup, or the button again closes it.
-31. ⚙ → "uBlock Origin settings": the dashboard opens in a tab (filter lists, my filters).
-32. ⚙ → switch off: the button goes and ads show again after a reload; switch on: back, with
-    the same settings (e.g. a site turned off in step 30 is still off).
-33. Force stop and reopen: uBlock Origin is still there, not installed again (its dashboard
+32. ⚙ → "uBlock Origin settings": the dashboard opens in a tab (filter lists, my filters).
+33. ⚙ → switch off: the button goes and ads show again after a reload; switch on: back, with
+    the same settings (e.g. a site turned off in step 31 is still off).
+34. Force stop and reopen: uBlock Origin is still there, not installed again (its dashboard
     keeps custom filters), and the switch is as left.
-34. The built-in extension still works: middle-click / Ctrl+click a link opens a new tab;
+35. The built-in extension still works: middle-click / Ctrl+click a link opens a new tab;
     Ctrl+plus zooms; right-click on the page shows the menu; Ctrl+C/V in a page.
-35. https://addons.mozilla.org: "Add to Firefox" on another extension does not install it (at
+36. https://addons.mozilla.org: "Add to Firefox" on another extension does not install it (at
     most its .xpi file is downloaded).

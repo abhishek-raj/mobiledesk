@@ -376,6 +376,8 @@ class BrowserWindow(
         focusPage()
     }
 
+    fun isShowing(tab: BrowserSession): Boolean = this.tab === tab
+
     /** Shows [newTab]'s page, or none. */
     fun showTab(newTab: BrowserSession?) {
         if (newTab === tab) return
