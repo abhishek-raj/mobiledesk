@@ -1,74 +1,56 @@
-# Manual test pass
+# Manual test checklist
 
-A full check on a phone with a DisplayLink dock and two monitors. Each step says what should
-happen; note the step number of anything that does not.
+On a phone, after installing a new build. Each step says what should happen; note the number
+of anything that does not.
 
-## Before you start
+## Start
 
-1. In Accessibility settings, turn **LinkDesk input capture** off and on again (needed after
-   installing an update).
-2. Open LinkDesk, connect the terminal, and switch on **Send external keyboard and mouse to
-   LinkDesk**.
+1. Open MobileDesk: the browser shows in the top half with the home page (or the tabs from
+   last time), the pad and keyboard in the bottom half. Android's keyboard never opens.
+2. ⚙ → the desktop is 1280 wide (Automatic) on a 1080-pixel-wide phone; "Pages see" shows the
+   size. https://www.whatismybrowser.com shows a desktop Firefox and that size.
 
-## Monitors
+## Pointer pad
 
-3. Tap **Identify monitors**: each monitor shows its number and name for 3 seconds, then its
-   content comes back.
-4. Under **Shows**, put Terminal 1 on one monitor and Browser window 1 on the other: each shows
-   what was picked, at full size.
-5. Use **← / →** so the order matches the desk: the mouse crosses at the edge where the
-   monitors meet.
-6. Change one monitor's **Resolution** (e.g. 1280 × 720): only that monitor changes, and its
-   content fits.
-7. Switch one monitor **off**: it goes to standby, the mouse skips it, and its row says it is
-   off. Switch it on: it comes back with its content.
+3. Touchpad: the pointer follows a finger, faster when quick. Hover over links: they react.
+4. Tap clicks; two-finger tap opens the right-click menu; two-finger drag scrolls up/down and
+   sideways; tap then tap-and-hold and move selects text.
+5. Hold **Left** and move: selects text. **Right** opens the menu.
+6. Mode button → Joystick: hold and push; the pointer moves faster the further the push, not
+   at all near the centre; the stick is drawn. **Scroll** on: pushing scrolls.
+7. Mode button → Trackball: flick; the pointer glides and slows down. Touch stops it without
+   clicking; tap clicks.
+8. ⚙ Pointer speed: changes speed in every mode. Natural scrolling off reverses the touchpad.
 
-## Keyboard and mouse
+## Touching the page
 
-8. Move the mouse across the edge: the cursor appears on the other monitor and leaves the first.
-9. Click on a monitor: typing goes there, and the phone's preview shows it.
-10. **Ctrl+Alt+Shift+← / →**: the keyboard and preview move between monitors.
-11. **Ctrl+Alt+Shift+PgUp / PgDn**: what the focused monitor shows moves to the other one; the
-    monitor it left shows its number.
-12. **Ctrl+Alt+T**: a new terminal opens on the focused monitor. Type `exit` in it: it closes,
-    and that monitor shows terminal 1 or its number.
-13. Drag (select text, or a scrollbar) towards the other monitor: the cursor stays at the edge
-    until the button is let go.
-14. In the browser, **Ctrl+N** opens a window on the same monitor; **Ctrl+Alt+← / →** switch
-    between windows not on the other monitor.
+9. Tap a link: the pointer jumps there and the link opens. Drag: the page scrolls and flings.
+10. Long press: the right-click menu opens at that spot. Tap the tab strip and the address bar
+    directly: they react.
 
-## Remembering
+## Keyboard
 
-15. Unplug one monitor's cable: the other keeps its content. Plug it back: it shows what it
-    showed before.
-16. Unplug the dock from the phone: the phone's preview takes over. Plug it back: both monitors
-    get their order and content back.
-17. Swap the two cables between the dock's outputs: each monitor keeps its own resolution and
-    on/off.
-18. **Quit**, then open LinkDesk again: the monitors show what they showed before.
+11. Ctrl+L, type an address, Enter: it loads. Shift, Caps Lock and the symbol keys type the
+    right characters (`!@#` with Shift; labels change).
+12. Ctrl once (highlighted) then T: a new tab; Ctrl twice (locked) stays on until tapped.
+13. Ctrl+W, Ctrl+Shift+T, Ctrl+Tab, Ctrl+1, Alt+←/→, F5, Ctrl+F then F3, F11, Esc.
+14. Select text in a page, Ctrl+C; click a text field, Ctrl+V: pasted. The ☰ key opens the menu
+    at the pointer. Held Backspace and arrows repeat. Fn shows and hides F1–F12.
+15. Type into a page's text field (e.g. a search box) and a sign-in dialog.
 
-## Terminal
+## Settings and layout
 
-19. Open Neovim: file and Git icons show.
-20. Scroll back with the mouse wheel and run `clear` (or open `less` or `vim`): no crash.
-21. Optional: **Font › Choose a font file…** with the Termux font copied to Downloads
-    (`cp ~/.termux/font.ttf ~/storage/downloads/`): the terminal switches to it.
+16. Desktop width 1920, then 2560: the page gets smaller and wider; back to Automatic.
+17. Scale 150%: everything is bigger and the desktop narrower. Ctrl+plus zooms only the site.
+18. Browser height 70%: the browser grows, the pad shrinks, the keyboard stays whole.
+19. The phone's Back goes back in the page; with no history it leaves the app. Open it again:
+    the same tabs and page, still scrolled where they were.
 
-## Browser
+## Windows, downloads, restore
 
-22. Right-click a page, a link, an image and selected text: each gives a normal-width menu.
-23. Copy with a site's copy button (e.g. a GitHub code block), then **Ctrl+V** into a field: the
-    text is pasted.
-24. Paste into a code editor (github.dev) or Google Docs: the text appears.
-25. **Ctrl+wheel** to zoom, go to another page and back: the zoom is kept.
-26. Download a file: it is listed on the phone and opens from there. Upload a file on a site:
-    the phone's file picker opens.
-27. Optional: "Sign in with Google" on a site: the popup closes by itself when done.
-
-## Needs more hardware
-
-- Two adapters at once (e.g. the dock and a single adapter): all monitors come on; unplugging
-  one adapter leaves the other's monitors working.
-- An Android 10 or 11 phone: browser windows stay open when a monitor's resolution changes.
-- The no-accessibility build: installs without Play Protect blocking it; keyboard, mouse and
-  touchpad work from the touchpad screen.
+20. Ctrl+N: a new window shows; Ctrl+Alt+← / →: switches between windows; Ctrl+Shift+W closes one.
+21. Right-click an image → Save image: the bar says saved to Downloads/MobileDesk.
+22. A page's upload button opens Android's file picker; the chosen file is uploaded.
+23. Force stop the app and reopen: windows and tabs come back.
+24. A connected Bluetooth keyboard types and its shortcuts work; a connected mouse points,
+    clicks and scrolls on the page.

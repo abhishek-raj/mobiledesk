@@ -1,7 +1,5 @@
 build/
 .gradle/
-# CMake build trees; compiled against the SDK headers when DisplayLink is enabled.
-.cxx/
 .kotlin/
 local.properties
 
@@ -11,5 +9,3 @@ local.properties
 .vscode/
 .DS_Store
 
-# Optional proprietary/LGPL dependencies fetched by scripts/fetch-displaylink-sdk.sh
-/third_party/

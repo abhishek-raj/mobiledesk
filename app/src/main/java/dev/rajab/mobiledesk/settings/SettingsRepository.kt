@@ -1,0 +1,53 @@
+package dev.rajab.mobiledesk.settings
+
+import android.content.SharedPreferences
+import androidx.core.content.edit
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+
+/** Keeps [DeskSettings] in shared preferences. Main thread. */
+class SettingsRepository(private val preferences: SharedPreferences) {
+    private val _settings = MutableStateFlow(load())
+    val settings: StateFlow<DeskSettings> = _settings.asStateFlow()
+
+    fun update(change: (DeskSettings) -> DeskSettings) {
+        val settings = change(_settings.value).sanitized()
+        if (settings == _settings.value) return
+        preferences.edit {
+            if (settings.pageWidth == null) remove(KEY_PAGE_WIDTH) else putInt(KEY_PAGE_WIDTH, settings.pageWidth)
+            putInt(KEY_SCALE, settings.scalePercent)
+            putString(KEY_POINTER_MODE, settings.pointerMode.name)
+            putFloat(KEY_SENSITIVITY, settings.sensitivity)
+            putBoolean(KEY_NATURAL_SCROLL, settings.naturalScroll)
+            putFloat(KEY_BROWSER_FRACTION, settings.browserFraction)
+            putBoolean(KEY_FUNCTION_KEYS, settings.functionKeys)
+        }
+        _settings.value = settings
+    }
+
+    private fun load(): DeskSettings {
+        val defaults = DeskSettings()
+        return DeskSettings(
+            pageWidth = if (preferences.contains(KEY_PAGE_WIDTH)) preferences.getInt(KEY_PAGE_WIDTH, 0) else null,
+            scalePercent = preferences.getInt(KEY_SCALE, defaults.scalePercent),
+            pointerMode = preferences.getString(KEY_POINTER_MODE, null)
+                ?.let { name -> PointerMode.entries.firstOrNull { it.name == name } }
+                ?: defaults.pointerMode,
+            sensitivity = preferences.getFloat(KEY_SENSITIVITY, defaults.sensitivity),
+            naturalScroll = preferences.getBoolean(KEY_NATURAL_SCROLL, defaults.naturalScroll),
+            browserFraction = preferences.getFloat(KEY_BROWSER_FRACTION, defaults.browserFraction),
+            functionKeys = preferences.getBoolean(KEY_FUNCTION_KEYS, defaults.functionKeys),
+        ).sanitized()
+    }
+
+    private companion object {
+        const val KEY_PAGE_WIDTH = "page_width"
+        const val KEY_SCALE = "scale_percent"
+        const val KEY_POINTER_MODE = "pointer_mode"
+        const val KEY_SENSITIVITY = "sensitivity"
+        const val KEY_NATURAL_SCROLL = "natural_scroll"
+        const val KEY_BROWSER_FRACTION = "browser_fraction"
+        const val KEY_FUNCTION_KEYS = "function_keys"
+    }
+}

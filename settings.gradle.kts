@@ -20,12 +20,8 @@ dependencyResolutionManagement {
         maven("https://maven.mozilla.org/maven2") {
             content { includeGroup("org.mozilla.geckoview") }
         }
-        // Termux publishes its Apache-2.0 terminal libraries only through JitPack.
-        maven("https://jitpack.io") {
-            content { includeGroup("com.github.termux.termux-app") }
-        }
     }
 }
 
-rootProject.name = "LinkDesk"
+rootProject.name = "MobileDesk"
 include(":app")

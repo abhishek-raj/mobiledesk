@@ -1,0 +1,353 @@
+package dev.rajab.mobiledesk.browser
+
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import org.mozilla.geckoview.GeckoResult
+import org.mozilla.geckoview.GeckoRuntime
+import org.mozilla.geckoview.GeckoSession
+import org.mozilla.geckoview.GeckoSessionSettings
+import org.mozilla.geckoview.WebExtension
+import org.mozilla.geckoview.WebRequestError
+import org.mozilla.geckoview.WebResponse
+import org.json.JSONObject
+import java.io.Closeable
+
+data class PageState(
+    val url: String = "",
+    val title: String = "",
+    val loading: Boolean = false,
+    val canGoBack: Boolean = false,
+    val canGoForward: Boolean = false,
+    val crashed: Boolean = false,
+    /** The page shows an element fullscreen, e.g. a video. */
+    val fullScreen: Boolean = false,
+    /** Loading progress, 0 to 100, while [loading]. */
+    val progress: Int = 0,
+    /** The last load error, as Gecko's code and category, for diagnostics. */
+    val lastError: String? = null,
+    /** Page zoom, 1 = 100%. */
+    val zoom: Float = 1f,
+)
+
+/**
+ * One tab: a web page in desktop mode, with a desktop user agent and a page width taken from the
+ * window rather than a phone's. [BrowserWindow] shows the selected tab of its window.
+ *
+ * A tab opens its page only when first shown, so restored tabs cost nothing until then. If the
+ * page's process crashes or Android kills it, the tab reopens from its last saved state the next
+ * time it is shown or reloaded.
+ *
+ * Threading: main thread, as GeckoView requires.
+ */
+class BrowserSession(
+    private val runtime: GeckoRuntime,
+    private val host: Host,
+    restored: SavedTab? = null,
+    /** Opened by GeckoView itself, as the new window a page asked for: do not open it here. */
+    openedByGecko: Boolean = false,
+) : Closeable {
+    interface Host {
+        /** The page asked for a new window; returns the new tab, which GeckoView opens and loads. */
+        fun onNewTab(opener: BrowserSession): BrowserSession
+
+        /** Something worth saving changed: the address, title or Gecko's session state. */
+        fun onChanged(tab: BrowserSession)
+
+        /** A middle-click or Ctrl+click on a link asked for [url] in a new tab. */
+        fun onOpenInNewTab(opener: BrowserSession, url: String, foreground: Boolean)
+
+        /** The page was right-clicked on [element] (a link, image or media). */
+        fun onContextMenu(tab: BrowserSession, element: GeckoSession.ContentDelegate.ContextElement)
+
+        /** The page was right-clicked elsewhere, with [selection] selected, in a text field if [editable]. */
+        fun onPageMenu(tab: BrowserSession, selection: String, editable: Boolean)
+
+        /** Gecko could not show a response (an attachment or other file): save it. */
+        fun onDownload(response: WebResponse)
+
+        /** The zoom level remembered for [site] (a host), 1 if none. */
+        fun zoomFor(site: String): Float
+
+        fun setZoom(site: String, zoom: Float)
+
+        /** Text was copied or cut in this tab's page. */
+        fun onCopied(text: String)
+
+        /** A page in [tab] it opened itself asked to close it (window.close()). */
+        fun onCloseRequest(tab: BrowserSession)
+    }
+
+    private val _page = MutableStateFlow(PageState(url = restored?.url.orEmpty(), title = restored?.title.orEmpty()))
+    val page: StateFlow<PageState> = _page.asStateFlow()
+
+    // Whether opening the page should restore it: from its saved state, or else its address.
+    private var restorePending = restored != null
+    private var pendingUrl: String? = restored?.url
+
+    // The last saved state known, kept until Gecko reports a newer one; Gecko's own takes over then.
+    private var savedState: String? = restored?.state
+
+    // GeckoView opens a new window's tab itself, once it has it; opening it here would fail.
+    private var awaitingGecko = openedByGecko
+    private val openedByPage = openedByGecko
+
+    // Gecko's latest saved state: history, scroll position and form data.
+    private var sessionState: GeckoSession.SessionState? = null
+
+    val session = GeckoSession(
+        GeckoSessionSettings.Builder()
+            .userAgentMode(GeckoSessionSettings.USER_AGENT_MODE_DESKTOP)
+            .viewportMode(GeckoSessionSettings.VIEWPORT_MODE_DESKTOP)
+            .build(),
+    )
+
+    init {
+        session.contentDelegate = object : GeckoSession.ContentDelegate {
+            // Like desktop Firefox, a script may close only a window a script opened, e.g. a
+            // sign-in or payment popup that is done.
+            override fun onCloseRequest(session: GeckoSession) {
+                if (openedByPage) host.onCloseRequest(this@BrowserSession)
+            }
+
+            override fun onTitleChange(session: GeckoSession, title: String?) {
+                _page.update { it.copy(title = title.orEmpty()) }
+                host.onChanged(this@BrowserSession)
+            }
+
+            override fun onCrash(session: GeckoSession) = onProcessGone()
+
+            override fun onKill(session: GeckoSession) = onProcessGone()
+
+            override fun onFullScreen(session: GeckoSession, fullScreen: Boolean) =
+                _page.update { it.copy(fullScreen = fullScreen) }
+
+            override fun onContextMenu(session: GeckoSession, screenX: Int, screenY: Int, element: GeckoSession.ContentDelegate.ContextElement) =
+                host.onContextMenu(this@BrowserSession, element)
+
+            override fun onExternalResponse(session: GeckoSession, response: WebResponse) = host.onDownload(response)
+        }
+        session.progressDelegate = object : GeckoSession.ProgressDelegate {
+            override fun onPageStart(session: GeckoSession, url: String) =
+                _page.update { it.copy(loading = true, progress = 0) }
+
+            override fun onProgressChange(session: GeckoSession, progress: Int) =
+                _page.update { it.copy(progress = progress) }
+
+            override fun onPageStop(session: GeckoSession, success: Boolean) = _page.update { it.copy(loading = false) }
+
+            override fun onSessionStateChange(session: GeckoSession, sessionState: GeckoSession.SessionState) {
+                this@BrowserSession.sessionState = sessionState
+                host.onChanged(this@BrowserSession)
+            }
+        }
+        session.navigationDelegate = object : GeckoSession.NavigationDelegate {
+            override fun onLocationChange(
+                session: GeckoSession,
+                url: String?,
+                perms: MutableList<GeckoSession.PermissionDelegate.ContentPermission>,
+                hasUserGesture: Boolean,
+            ) {
+                _page.update { it.copy(url = url.orEmpty(), zoom = site(url)?.let(host::zoomFor) ?: 1f) }
+                host.onChanged(this@BrowserSession)
+            }
+
+            override fun onCanGoBack(session: GeckoSession, canGoBack: Boolean) =
+                _page.update { it.copy(canGoBack = canGoBack) }
+
+            override fun onCanGoForward(session: GeckoSession, canGoForward: Boolean) =
+                _page.update { it.copy(canGoForward = canGoForward) }
+
+            override fun onLoadError(session: GeckoSession, uri: String?, error: WebRequestError): GeckoResult<String> {
+                val kind = ErrorPages.kind(error.code, error.category)
+                _page.update { it.copy(lastError = "0x%x category %d -> %s".format(error.code, error.category, kind)) }
+                return GeckoResult.fromValue(ErrorPages.uriFor(uri.orEmpty(), kind))
+            }
+
+            // Links and scripts that open a new window get a new tab; Gecko's popup blocker
+            // still refuses windows the user did not ask for.
+            override fun onNewSession(session: GeckoSession, uri: String): GeckoResult<GeckoSession> =
+                GeckoResult.fromValue(host.onNewTab(this@BrowserSession).session)
+        }
+        // Text fields are typed into with the external keyboard; never raise the phone's keyboard.
+        session.textInput.setDelegate(object : GeckoSession.TextInputDelegate {})
+    }
+
+    val isOpen: Boolean get() = session.isOpen
+
+    /** Takes requests from MobileDesk's built-in extension in this tab's pages (see assets/mobiledesk/extension). */
+    fun attach(extension: WebExtension) {
+        session.webExtensionController.setMessageDelegate(
+            extension,
+            object : WebExtension.MessageDelegate {
+                override fun onMessage(nativeApp: String, message: Any, sender: WebExtension.MessageSender): GeckoResult<Any>? {
+                    val request = message as? JSONObject ?: return null
+                    val url = request.optString("url")
+                    // Only web addresses: pages must not get other schemes opened this way.
+                    val web = url.startsWith("https://", ignoreCase = true) || url.startsWith("http://", ignoreCase = true)
+                    when (request.optString("type")) {
+                        "openInNewTab" -> if (web) host.onOpenInNewTab(this@BrowserSession, url, request.optBoolean("foreground"))
+                        "pageMenu" -> host.onPageMenu(this@BrowserSession, request.optString("selection"), request.optBoolean("editable"))
+                    }
+                    return null
+                }
+
+                // The zoom script in this tab's top page.
+                override fun onConnect(port: WebExtension.Port) {
+                    zoomPort = port
+                    port.setDelegate(
+                        object : WebExtension.PortDelegate {
+                            override fun onPortMessage(message: Any, port: WebExtension.Port) {
+                                val request = message as? JSONObject ?: return
+                                when (request.optString("type")) {
+                                    // A page shown again from Back/Forward's cache says hello on
+                                    // its own port, which becomes the one zoomed.
+                                    "hello" -> {
+                                        zoomPort = port
+                                        sendZoom(port)
+                                    }
+                                    "zoomStep" -> zoomStep(if (request.optInt("direction") > 0) 1 else -1)
+                                }
+                            }
+
+                            override fun onDisconnect(port: WebExtension.Port) {
+                                if (zoomPort === port) zoomPort = null
+                            }
+                        },
+                    )
+                }
+            },
+            EXTENSION_APP,
+        )
+        // Every frame's clipboard script; only the focused frame pastes.
+        session.webExtensionController.setMessageDelegate(
+            extension,
+            object : WebExtension.MessageDelegate {
+                override fun onConnect(port: WebExtension.Port) {
+                    clipboardPorts += port
+                    port.setDelegate(
+                        object : WebExtension.PortDelegate {
+                            override fun onPortMessage(message: Any, port: WebExtension.Port) {
+                                val request = message as? JSONObject ?: return
+                                if (request.optString("type") == "copied") {
+                                    request.optString("text").takeIf { it.isNotEmpty() }?.let(host::onCopied)
+                                }
+                            }
+
+                            override fun onDisconnect(port: WebExtension.Port) {
+                                clipboardPorts.remove(port)
+                            }
+                        },
+                    )
+                }
+            },
+            CLIPBOARD_APP,
+        )
+    }
+
+    private val clipboardPorts = mutableListOf<WebExtension.Port>()
+
+    /** Pastes [text] into the focused field of this tab's page. */
+    fun paste(text: String) {
+        val message = JSONObject().put("type", "paste").put("text", text)
+        clipboardPorts.toList().forEach { it.postMessage(message) }
+    }
+
+    /** Whether the page can take [paste] (its clipboard script runs; not on internal pages). */
+    val canPaste: Boolean get() = clipboardPorts.isNotEmpty()
+
+    // The zoom script of the page shown now, if it is running there (not on internal pages).
+    private var zoomPort: WebExtension.Port? = null
+
+    /** Zooms in ([direction] > 0) or out one step, remembered for the site. */
+    fun zoomStep(direction: Int) {
+        val current = page.value.zoom
+        setZoom(ZoomLevels.step(current, direction))
+    }
+
+    fun resetZoom() = setZoom(1f)
+
+    private fun setZoom(zoom: Float) {
+        val site = site(page.value.url) ?: return
+        host.setZoom(site, zoom)
+        _page.update { it.copy(zoom = zoom) }
+        zoomPort?.let(::sendZoom)
+    }
+
+    private fun sendZoom(port: WebExtension.Port) {
+        val zoom = site(page.value.url)?.let(host::zoomFor) ?: 1f
+        _page.update { it.copy(zoom = zoom) }
+        port.postMessage(JSONObject().put("type", "zoom").put("factor", zoom.toDouble()))
+    }
+
+    private fun site(url: String?): String? = url?.let { runCatching { java.net.URI(it).host }.getOrNull() }?.takeIf { it.isNotBlank() }
+
+    /** Loads [url] as opened from [opener]'s page, which becomes its referrer. */
+    fun loadFrom(opener: BrowserSession, url: String) {
+        ensureOpen()
+        session.load(GeckoSession.Loader().uri(url).referrer(opener.session))
+    }
+
+    /** Opens the page if it is not open yet, from its saved state or address if it has one. */
+    fun ensureOpen() {
+        if (session.isOpen || awaitingGecko) return
+        session.open(runtime)
+        if (restorePending) {
+            restorePending = false
+            val state = savedState?.let(GeckoSession.SessionState::fromString)
+            val url = pendingUrl
+            pendingUrl = null
+            when {
+                state != null -> session.restoreState(state)
+                !url.isNullOrEmpty() -> session.loadUri(url)
+            }
+        }
+        _page.update { it.copy(crashed = false) }
+    }
+
+    /** What to save so this tab can be restored later. */
+    fun toSaved(): SavedTab {
+        val state = page.value
+        return SavedTab(url = state.url, title = state.title, state = latestState())
+    }
+
+    fun load(url: String) {
+        ensureOpen()
+        session.loadUri(url)
+    }
+
+    fun goHome() = load(BrowserHome.URI)
+
+    fun goBack() = session.goBack()
+
+    fun goForward() = session.goForward()
+
+    /** Reloads the page, or reopens it if its process is gone. */
+    fun reload() = if (session.isOpen) session.reload() else ensureOpen()
+
+    fun exitFullScreen() = session.exitFullScreen()
+
+    override fun close() {
+        if (session.isOpen) session.close()
+    }
+
+    private fun latestState(): String? = sessionState?.toString() ?: savedState
+
+    private companion object {
+        /** The native app name the extension's content script sends its messages to. */
+        const val EXTENSION_APP = "mobiledesk"
+        const val CLIPBOARD_APP = "mobiledesk-clipboard"
+    }
+
+    // The session is closed now; keep what is needed to reopen it where it was.
+    private fun onProcessGone() {
+        val state = page.value
+        awaitingGecko = false
+        savedState = latestState()
+        sessionState = null
+        restorePending = true
+        pendingUrl = state.url
+        _page.update { it.copy(crashed = true, loading = false, fullScreen = false) }
+    }
+}
