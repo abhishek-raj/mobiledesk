@@ -4,6 +4,7 @@ import android.view.KeyEvent
 import android.view.Surface
 import dev.rajab.mobiledesk.browser.BrowserController
 import dev.rajab.mobiledesk.browser.TabbedWindow
+import dev.rajab.mobiledesk.display.CursorShape
 import dev.rajab.mobiledesk.display.FrameSize
 import dev.rajab.mobiledesk.display.PageSize
 import dev.rajab.mobiledesk.input.MouseButton
@@ -55,6 +56,12 @@ class BrowserHost(
     val pointer: StateFlow<PointerPosition?> = _shown
         .flatMapLatest { window -> window?.input?.position ?: flowOf(null) }
         .stateIn(scope, SharingStarted.Eagerly, null)
+
+    /** The pointer's shape on the shown window. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val cursor: StateFlow<CursorShape> = _shown
+        .flatMapLatest { window -> window?.input?.cursor ?: flowOf(CursorShape.ARROW) }
+        .stateIn(scope, SharingStarted.Eagerly, CursorShape.ARROW)
 
     init {
         browser.placement = this

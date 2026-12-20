@@ -23,7 +23,9 @@ function keys and arrows, so desktop sites and their shortcuts work as on a comp
   Settings pick another width and a display scale (100–200%), which enlarges everything as a
   desktop's display scaling does. Pages see a changed size at once (`screen.width`/`height`,
   `availWidth`/`availHeight`), without reloading. `devicePixelRatio` is always 1: scaling
-  makes the desktop fewer pixels wide rather than its pixels denser.
+  makes the desktop fewer pixels wide rather than its pixels denser. Pages lay out exactly as
+  wide as the window (`innerWidth` = `screen.width`), as on desktop Firefox, even below the
+  980 pixels mobile browsers assume: meta viewport tags are ignored.
 - **Pointer pad**, in three modes, switched by the mode button on the pad or in settings:
   - *Touchpad*: the pointer follows the finger, faster when it moves fast. Tap to click, tap
     with two fingers to right-click, drag with two fingers to scroll (both ways), tap then tap
@@ -52,7 +54,11 @@ The browser's windows are Android `Presentation`s on one private `VirtualDisplay
 desktop's size at 160 dpi, so one Android pixel is one CSS pixel; only the window shown is
 visible there. The virtual display renders straight into the browser area's `SurfaceView`,
 whose buffer has the desktop's size and which Android's compositor scales to fit: no frames are
-copied by the app. The pointer is drawn over it by the app.
+copied by the app. The pointer is drawn over it by the app, in the shape the page asks for
+(hand, text beam, resize arrows, grab, progress, not-allowed, crosshair, zoom and more): Gecko
+sets a pointer icon on its view, and after each pointer event the window's views are asked
+which icon shows there, as Android does for a real mouse, so the browser's own bars keep the
+arrow.
 
 Input reaches the window the way Android delivers a real mouse, keyboard and touchscreen:
 button presses and drags as mouse touch events, hover and the wheel as generic motion events
@@ -68,7 +74,7 @@ Code layout (`app/src/main/java/dev/rajab/mobiledesk`):
 | `browser/` | GeckoView runtime, windows, tabs, toolbar, dialogs, downloads, the built-in extension's host side |
 | `screen/` | `VirtualScreen` (the virtual display), `WindowInput` (events into a window), `BrowserHost` (which window the phone shows, the desktop size) |
 | `input/` | Pointer pad gestures (touchpad, joystick, trackball), the keyboard layout, sticky modifiers, key repeat |
-| `display/` | Desktop size choice, the pointer arrow |
+| `display/` | Desktop size choice, the pointer and its shapes |
 | `settings/` | Settings and their storage |
 | `ui/` | The activity and its Compose screens |
 
@@ -109,8 +115,8 @@ release channel), used unmodified: content processes in Android's isolated sandb
 isolation (`fissionEnabled`), Firefox's TLS checks, HTTPS-only with an error page offering to
 continue, tracking protection (Standard plus cryptominers and fingerprinters), Total Cookie
 Protection and Safe Browsing. `DesktopProfile` only changes preferences that make pages treat
-the screen as a desktop (pointer capabilities, touch events off, classic scrollbars, density,
-screen size, no mobile auto-zoom); none relaxes a security check. To change the screen size
+the screen as a desktop (pointer capabilities, touch events off, meta viewport off, classic
+scrollbars, density, screen size, no mobile auto-zoom); none relaxes a security check. To change the screen size
 while running, `org.mozilla.gecko.MobileDeskScreen` calls the same Gecko-internal screen
 refresh that Android display changes trigger.
 
@@ -126,7 +132,8 @@ Mozilla ships a GeckoView release every four weeks; keeping the version in
 
 ## Known limitations
 
-- The pointer is always an arrow: pages' cursor shapes (hand, text beam) are not shown.
+- Pages' own cursor images (`cursor: url(...)`) show as the arrow, and the progress cursor's
+  spinner does not turn. Gecko reports `wait` and `progress` alike, as an arrow with a spinner.
 - The keyboard is a US layout without dead keys, accents, word suggestions or voice input.
 - Android lets the app read the clipboard only while it has focus; text copied in another app
   reaches the browser once MobileDesk is in front again.

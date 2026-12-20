@@ -13,56 +13,66 @@ of anything that does not.
 ## Pointer pad
 
 3. Touchpad: the pointer follows a finger, faster when quick. Hover over links: they react.
-4. Tap clicks; two-finger tap opens the right-click menu; two-finger drag scrolls up/down and
+4. Cursor shapes, with the point that clicks where it should be: a hand over links (its
+    fingertip clicks), a text beam over text and in text fields (centre), the arrow over the
+    tab strip and toolbar even right after leaving a link, and the arrow over plain page
+    background. https://developer.mozilla.org/en-US/docs/Web/CSS/cursor has a table to hover
+    over every value: resize arrows, move, grab/grabbing, crosshair, help, not-allowed,
+    progress/wait, copy, alias, context-menu, cell, zoom-in/out, vertical-text; `none` hides
+    the pointer; a `url(...)` image shows the arrow. A cursor that changes under a still
+    pointer (e.g. a script switching an element to `cursor: progress`) changes without moving.
+5. Tap clicks; two-finger tap opens the right-click menu; two-finger drag scrolls up/down and
    sideways; tap then tap-and-hold and move selects text.
-5. Hold **Left** and move: selects text. **Right** opens the menu.
-6. Mode button → Joystick: hold and push; the pointer moves faster the further the push, not
+6. Hold **Left** and move: selects text. **Right** opens the menu.
+7. Mode button → Joystick: hold and push; the pointer moves faster the further the push, not
    at all near the centre; the stick is drawn. **Scroll** on: pushing scrolls.
-7. Mode button → Trackball: flick; the pointer glides and slows down. Touch stops it without
+8. Mode button → Trackball: flick; the pointer glides and slows down. Touch stops it without
    clicking; tap clicks.
-8. The button row (Left, mode, Scroll, Right, ⚙) has the same buttons, positions and widths
+9. The button row (Left, mode, Scroll, Right, ⚙) has the same buttons, positions and widths
    in all three modes; tapping the mode button repeatedly never lands on another button.
    **Scroll** stays lit across modes. Touchpad with Scroll on: one finger scrolls (direction
    follows Natural scrolling), tap clicks, tap then tap-and-hold still selects. Trackball with
    Scroll on: rolling scrolls and a flick keeps scrolling, slowing down. Scroll off: back to
    moving the pointer.
-9. ⚙ Pointer speed: changes speed in every mode. Natural scrolling off reverses the touchpad.
+10. ⚙ Pointer speed: changes speed in every mode. Natural scrolling off reverses the touchpad.
 
 ## Touching the page
 
-10. Tap a link: the pointer jumps there and the link opens. Drag: the page scrolls and flings.
-11. Long press: the right-click menu opens at that spot. Tap the tab strip and the address bar
+11. Tap a link: the pointer jumps there and the link opens. Drag: the page scrolls and flings.
+12. Long press: the right-click menu opens at that spot. Tap the tab strip and the address bar
     directly: they react.
 
 ## Keyboard
 
-12. Ctrl+L, type an address, Enter: it loads. Shift, Caps Lock and the symbol keys type the
+13. Ctrl+L, type an address, Enter: it loads. Shift, Caps Lock and the symbol keys type the
     right characters (`!@#` with Shift; labels change).
-13. Ctrl once (highlighted) then T: a new tab; Ctrl twice (locked) stays on until tapped.
-14. Ctrl+W, Ctrl+Shift+T, Ctrl+Tab, Ctrl+1, Alt+←/→, F5, Ctrl+F then F3, F11, Esc.
-15. Select text in a page, Ctrl+C; click a text field, Ctrl+V: pasted. The ☰ key opens the menu
+14. Ctrl once (highlighted) then T: a new tab; Ctrl twice (locked) stays on until tapped.
+15. Ctrl+W, Ctrl+Shift+T, Ctrl+Tab, Ctrl+1, Alt+←/→, F5, Ctrl+F then F3, F11, Esc.
+16. Select text in a page, Ctrl+C; click a text field, Ctrl+V: pasted. The ☰ key opens the menu
     at the pointer. Held Backspace and arrows repeat. Fn shows and hides F1–F12.
-16. Type into a page's text field (e.g. a search box) and a sign-in dialog.
+17. Type into a page's text field (e.g. a search box) and a sign-in dialog.
 
 ## Settings and layout
 
-17. Desktop width 1920, then 2560: the page gets smaller and wider; back to Automatic.
+18. Desktop width 1920, then 2560: the page gets smaller and wider; back to Automatic.
     Open this in the address bar (paste it with Ctrl+V); it shows what pages see, live:
-    `data:text/html,<body onload="setInterval(()=>document.body.textContent=[screen.width,screen.height,screen.availWidth,screen.availHeight,devicePixelRatio],300)">`
+    `data:text/html,<body onload="setInterval(()=>document.body.textContent=[innerWidth,screen.width,screen.height,screen.availWidth,screen.availHeight,devicePixelRatio],300)">`
     Each change shows the new size at once, matching "Pages see" in ⚙, without restarting or
     reloading; devicePixelRatio stays 1.
-18. Scale 150%: everything is bigger and the desktop narrower; screen.width follows at once.
+19. Scale 150%: everything is bigger and the desktop narrower; screen.width follows at once.
+    innerWidth equals screen.width (e.g. 853, not 980), on that page and on a site with a
+    `width=device-width` meta viewport alike; pages fit the window with no sideways scrolling.
     Ctrl+plus zooms only the site.
-19. Browser height 70%: the browser grows, the pad shrinks, the keyboard stays whole; the
+20. Browser height 70%: the browser grows, the pad shrinks, the keyboard stays whole; the
     screen height pages see follows.
-20. The phone's Back goes back in the page; with no history it leaves the app. Open it again:
+21. The phone's Back goes back in the page; with no history it leaves the app. Open it again:
     the same tabs and page, still scrolled where they were.
 
 ## Windows, downloads, restore
 
-21. Ctrl+N: a new window shows; Ctrl+Alt+← / →: switches between windows; Ctrl+Shift+W closes one.
-22. Right-click an image → Save image: the bar says saved to Downloads/MobileDesk.
-23. A page's upload button opens Android's file picker; the chosen file is uploaded.
-24. Force stop the app and reopen: windows and tabs come back.
-25. A connected Bluetooth keyboard types and its shortcuts work; a connected mouse points,
+22. Ctrl+N: a new window shows; Ctrl+Alt+← / →: switches between windows; Ctrl+Shift+W closes one.
+23. Right-click an image → Save image: the bar says saved to Downloads/MobileDesk.
+24. A page's upload button opens Android's file picker; the chosen file is uploaded.
+25. Force stop the app and reopen: windows and tabs come back.
+26. A connected Bluetooth keyboard types and its shortcuts work; a connected mouse points,
     clicks and scrolls on the page.

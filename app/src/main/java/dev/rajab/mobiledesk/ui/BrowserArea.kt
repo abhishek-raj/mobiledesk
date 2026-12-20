@@ -43,7 +43,7 @@ import dev.rajab.mobiledesk.screen.BrowserHost
 
 /**
  * The browser: Android renders the shown window's virtual screen into this area's surface at
- * the desktop size, scaled to fit, with the pointer drawn on top. A tap moves the pointer there
+ * the desktop size, scaled to fit, with the pointer drawn on top in the shape the page asks for. A tap moves the pointer there
  * and clicks, a long press right-clicks, and a drag scrolls the page like a finger on a
  * touchscreen. A connected mouse points, clicks and scrolls directly.
  */
@@ -51,6 +51,7 @@ import dev.rajab.mobiledesk.screen.BrowserHost
 fun BrowserArea(host: BrowserHost, modifier: Modifier = Modifier) {
     val pageSize by host.pageSize.collectAsStateWithLifecycle()
     val pointer by host.pointer.collectAsStateWithLifecycle()
+    val cursorShape by host.cursor.collectAsStateWithLifecycle()
     var areaSize by remember { mutableStateOf(IntSize.Zero) }
     val page by rememberUpdatedState(pageSize)
     val cursorHeight = with(LocalDensity.current) { CURSOR_HEIGHT.toPx() }
@@ -89,7 +90,7 @@ fun BrowserArea(host: BrowserHost, modifier: Modifier = Modifier) {
             val at = pointer ?: return@Canvas
             val x = at.x * size.width / at.width
             val y = at.y * size.height / at.height
-            drawIntoCanvas { cursor.draw(it.nativeCanvas, x, y) }
+            drawIntoCanvas { cursor.draw(it.nativeCanvas, x, y, cursorShape) }
         }
     }
 }
