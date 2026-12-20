@@ -37,9 +37,6 @@ class AppContainer(context: Context) {
                 pad.setMode(it, SystemClock.uptimeMillis())
             }
         }
-        scope.launch {
-            settingsRepository.settings.map { it.adBlocker }.distinctUntilChanged().collect(browser.adBlocker::setEnabled)
-        }
     }
 
     /** Lets go of everything held, e.g. when the app leaves the screen mid-drag. */

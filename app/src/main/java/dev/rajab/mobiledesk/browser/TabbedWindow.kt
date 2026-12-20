@@ -10,6 +10,7 @@ import dev.rajab.mobiledesk.screen.WindowInput
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import org.mozilla.geckoview.GeckoResult
 import org.mozilla.geckoview.GeckoRuntime
 import org.mozilla.geckoview.GeckoSession
 import org.mozilla.geckoview.WebExtension
@@ -52,7 +53,7 @@ class TabbedWindow(
         /** MobileDesk's built-in extension, once installed. */
         val extension: WebExtension?
 
-        val adBlocker: AdBlocker
+        val extensions: Extensions
 
         val downloads: BrowserDownloads
         val clipboard: BrowserClipboard
@@ -270,7 +271,16 @@ class TabbedWindow(
         if (tab === tabList.selected) view.showContextMenu(tab, element = null, selection = selection, editable = editable)
     }
 
-    override fun onDownload(response: WebResponse) = controller.downloads.save(response)
+    override fun onDownload(response: WebResponse) {
+        val type = response.headers.entries.firstOrNull { it.key.equals("Content-Type", ignoreCase = true) }?.value
+        if (ExtensionFiles.isExtension(type, response.uri)) {
+            // "Add to Firefox", or a link to an extension: offered for installing, not saved.
+            runCatching { response.body?.close() }
+            controller.extensions.install(response.uri)
+        } else {
+            controller.downloads.save(response)
+        }
+    }
 
     override fun zoomFor(site: String): Float = controller.zoomFor(site)
 
@@ -289,10 +299,20 @@ class TabbedWindow(
     /** The built-in extension was installed: every tab takes its requests. */
     fun attach(extension: WebExtension) = tabList.tabs.forEach { it.attach(extension) }
 
-    /** uBlock Origin is ready: every tab shows its count of blocked requests. */
-    fun attachAdBlocker(extension: WebExtension) = tabList.tabs.forEach { it.attachAdBlocker(extension) }
+    /** An extension is installed and on: every tab follows its toolbar buttons. */
+    fun attachExtension(extension: WebExtension) = tabList.tabs.forEach { it.attachExtension(extension) }
 
-    val adBlocker: AdBlocker get() = controller.adBlocker
+    fun detachExtension(extension: WebExtension) = tabList.tabs.forEach { it.detachExtension(extension) }
+
+    val extensions: Extensions get() = controller.extensions
+
+    /** Installs the extension at [url], a link to a .xpi file, once the user agrees. */
+    fun installExtension(url: String) = controller.extensions.install(url)
+
+    /** Asks about an extension's permissions in this window. */
+    fun askExtension(request: Extensions.PermissionRequest): GeckoResult<Boolean> = view.askExtension(request)
+
+    fun showExtensionInstallFailed(name: String?, code: Int) = view.showExtensionInstallFailed(name, code)
 
     /** A tab for an extension to open: a new, unopened session that GeckoView opens and loads. */
     fun newTabForExtension(select: Boolean): GeckoSession {
@@ -310,6 +330,7 @@ class TabbedWindow(
 
     override fun close() {
         mainHandler.removeCallbacksAndMessages(null)
+        view.cancelDialogs()
         view.dismiss()
         tabList.tabs.forEach(BrowserSession::close)
     }
@@ -317,7 +338,7 @@ class TabbedWindow(
     private fun addTab(tab: BrowserSession, opener: BrowserSession? = null, select: Boolean, index: Int? = null) {
         view.attach(tab)
         controller.extension?.let(tab::attach)
-        controller.adBlocker.extension?.let(tab::attachAdBlocker)
+        controller.extensions.enabledExtensions().forEach(tab::attachExtension)
         tabList.add(tab, opener, select, index)
     }
 

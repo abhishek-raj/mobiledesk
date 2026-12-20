@@ -30,9 +30,10 @@ data class PageState(
     val lastError: String? = null,
     /** Page zoom, 1 = 100%. */
     val zoom: Float = 1f,
-    /** uBlock Origin's count of what it blocked on this page, as on its toolbar button. */
-    val adBlockerBadge: String? = null,
 )
+
+/** What an extension set its toolbar ([browser]) and address-bar ([page]) buttons to for one tab only. */
+data class TabActions(val browser: WebExtension.Action? = null, val page: WebExtension.Action? = null)
 
 /**
  * One tab: a web page in desktop mode, with a desktop user agent and a page width taken from the
@@ -207,15 +208,30 @@ class BrowserSession(
 
     val isOpen: Boolean get() = session.isOpen
 
-    /** Follows uBlock Origin's toolbar button for this tab: its count of blocked requests. */
-    fun attachAdBlocker(extension: WebExtension) {
+    private val _extensionActions = MutableStateFlow<Map<String, TabActions>>(emptyMap())
+
+    /** Extensions' buttons as set for this tab (e.g. a count of what was blocked), by extension ID. */
+    val extensionActions: StateFlow<Map<String, TabActions>> = _extensionActions.asStateFlow()
+
+    /** Follows [extension]'s toolbar buttons for this tab. */
+    fun attachExtension(extension: WebExtension) {
+        val id = extension.id
         session.webExtensionController.setActionDelegate(
             extension,
             object : WebExtension.ActionDelegate {
                 override fun onBrowserAction(extension: WebExtension, session: GeckoSession?, action: WebExtension.Action) =
-                    _page.update { it.copy(adBlockerBadge = action.badgeText?.takeIf(String::isNotBlank)) }
+                    _extensionActions.update { it + (id to (it[id] ?: TabActions()).copy(browser = action)) }
+
+                override fun onPageAction(extension: WebExtension, session: GeckoSession?, action: WebExtension.Action) =
+                    _extensionActions.update { it + (id to (it[id] ?: TabActions()).copy(page = action)) }
             },
         )
+    }
+
+    /** [extension] was removed or turned off. */
+    fun detachExtension(extension: WebExtension) {
+        session.webExtensionController.setActionDelegate(extension, null)
+        _extensionActions.update { it - extension.id }
     }
 
     /** Takes requests from MobileDesk's built-in extension in this tab's pages (see assets/mobiledesk/extension). */

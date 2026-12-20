@@ -93,23 +93,33 @@ of anything that does not.
 28. A connected Bluetooth keyboard types and its shortcuts work; a connected mouse points,
     clicks and scrolls on the page.
 
-## Ad blocker
+## Extensions
 
-29. First start (or after clearing the app's data), with the internet on: ⚙ shows "uBlock
-    Origin 1.77.4" under the ad blocker switch within a few seconds, and a uBlock Origin
-    button appears at the right of the address bar. No permission question is shown.
-30. https://d3ward.github.io/toolz/adblock (or https://adblock-tester.com,
-    https://canyoublockit.com/testing/) scores high; a news site shows no ads. The button's
-    badge counts what was blocked on the page, per tab.
-31. The button opens uBlock Origin's popup under it, for the page shown: the big power button
-    turns blocking off for that site (reload: ads come back), the gear opens the dashboard in
-    a new tab. Esc, a click beside the popup, or the button again closes it.
-32. ⚙ → "uBlock Origin settings": the dashboard opens in a tab (filter lists, my filters).
-33. ⚙ → switch off: the button goes and ads show again after a reload; switch on: back, with
-    the same settings (e.g. a site turned off in step 31 is still off).
-34. Force stop and reopen: uBlock Origin is still there, not installed again (its dashboard
-    keeps custom filters), and the switch is as left.
-35. The built-in extension still works: middle-click / Ctrl+click a link opens a new tab;
+29. First start (or after clearing the app's data), with the internet on: within a few
+    seconds ⚙ → Extensions lists uBlock Origin 1.77.4, and its button appears at the right
+    of the address bar. No permission question is shown for it.
+30. https://d3ward.github.io/toolz/adblock (or https://adblock-tester.com) scores high; the
+    uBlock Origin button's badge counts what was blocked on the page, per tab.
+31. The button opens uBlock Origin's popup under it, for the page shown: the power button
+    turns blocking off for that site, the gear opens the dashboard in a new tab. Esc, a click
+    beside the popup, or the button again closes it.
+32. https://addons.mozilla.org/firefox/addon/darkreader/ → "Add to Firefox": a dialog "Add
+    Dark Reader?" with its icon and permissions (all websites, ...). Enter cancels it; Add is
+    greyed for a second, then adds it. Its button appears; its popup turns pages dark.
+33. Add an extension whose button has no popup but which has an options page (many "search by
+    image" or "open in ..." extensions): clicking its button runs its action (no popup);
+    ⚙ → Extensions → Options opens its options page in a tab.
+34. With four or more extensions with buttons: two show, then a puzzle-piece button whose menu
+    lists the rest (with badges); choosing one opens its popup.
+35. ⚙ → Extensions: switch one off (its button goes, its effect stops after a reload) and on
+    again (settings kept); Remove asks first, then removes it. Remove uBlock Origin, force
+    stop and reopen: it is not installed again (add it from addons.mozilla.org to get it back).
+36. "Check for updates" says all are up to date (or how many were updated).
+37. A link to a file that is not an extension, or an unsigned .xpi: the unsigned one shows
+    "Could not add … Only extensions signed by Mozilla …" once (not twice); other files
+    download as before. An .xpi link over plain http is refused ("only from secure (https)
+    addresses"). After removing uBlock Origin, its "Add to Firefox" on addons.mozilla.org asks
+    like any other extension.
+38. Force stop and reopen: extensions are still there and as switched, nothing asks again.
+39. The built-in extension still works: middle-click / Ctrl+click a link opens a new tab;
     Ctrl+plus zooms; right-click on the page shows the menu; Ctrl+C/V in a page.
-36. https://addons.mozilla.org: "Add to Firefox" on another extension does not install it (at
-    most its .xpi file is downloaded).

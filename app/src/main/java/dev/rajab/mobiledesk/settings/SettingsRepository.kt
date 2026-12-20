@@ -24,7 +24,8 @@ class SettingsRepository(private val preferences: SharedPreferences) {
             putBoolean(KEY_FUNCTION_KEYS, settings.functionKeys)
             putString(KEY_LAYOUT, settings.layout.name)
             putString(KEY_LAYOUT_WITH_KEYBOARD, settings.layoutWithKeyboard.name)
-            putBoolean(KEY_AD_BLOCKER, settings.adBlocker)
+            // From before extensions could be switched off in their own list.
+            remove(KEY_AD_BLOCKER)
         }
         _settings.value = settings
     }
@@ -43,7 +44,6 @@ class SettingsRepository(private val preferences: SharedPreferences) {
             functionKeys = preferences.getBoolean(KEY_FUNCTION_KEYS, defaults.functionKeys),
             layout = layout(KEY_LAYOUT) ?: defaults.layout,
             layoutWithKeyboard = layout(KEY_LAYOUT_WITH_KEYBOARD) ?: defaults.layoutWithKeyboard,
-            adBlocker = preferences.getBoolean(KEY_AD_BLOCKER, defaults.adBlocker),
         ).sanitized()
     }
 

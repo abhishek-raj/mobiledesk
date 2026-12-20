@@ -1,5 +1,16 @@
 package dev.rajab.mobiledesk.ui
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -25,7 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import dev.rajab.mobiledesk.R
-import dev.rajab.mobiledesk.browser.AdBlocker
+import dev.rajab.mobiledesk.browser.Extensions
 import dev.rajab.mobiledesk.display.FrameSize
 import dev.rajab.mobiledesk.display.PageSize
 import dev.rajab.mobiledesk.settings.DeskSettings
@@ -40,8 +51,8 @@ fun SettingsDialog(
     pageSize: FrameSize?,
     automaticWidth: Int?,
     version: String,
-    adBlocker: AdBlocker.State,
-    onOpenAdBlockerDashboard: () -> Unit,
+    /** The installed extensions, see [ExtensionsSection]. */
+    extensionsSection: @Composable () -> Unit,
     onChange: ((DeskSettings) -> DeskSettings) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -126,26 +137,7 @@ fun SettingsDialog(
                 }
 
                 HorizontalDivider()
-                SwitchRow(stringResource(R.string.settings_ad_blocker), settings.adBlocker) { checked ->
-                    onChange { it.copy(adBlocker = checked) }
-                }
-                val blockerVersion = adBlocker.version.orEmpty()
-                Hint(
-                    when (adBlocker.status) {
-                        AdBlocker.Status.NOT_STARTED -> stringResource(R.string.settings_ad_blocker_waiting)
-                        AdBlocker.Status.INSTALLING -> stringResource(R.string.settings_ad_blocker_installing)
-                        AdBlocker.Status.FAILED -> stringResource(R.string.settings_ad_blocker_failed)
-                        AdBlocker.Status.READY -> if (adBlocker.enabled) {
-                            stringResource(R.string.settings_ad_blocker_ready, blockerVersion)
-                        } else {
-                            stringResource(R.string.settings_ad_blocker_disabled, blockerVersion)
-                        }
-                    },
-                )
-                TextButton(
-                    onClick = onOpenAdBlockerDashboard,
-                    enabled = adBlocker.status == AdBlocker.Status.READY && adBlocker.enabled,
-                ) { Text(stringResource(R.string.settings_ad_blocker_dashboard)) }
+                extensionsSection()
 
                 HorizontalDivider()
                 Hint(stringResource(R.string.settings_about, version))
@@ -172,5 +164,94 @@ private fun SwitchRow(label: String, checked: Boolean, onCheckedChange: (Boolean
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
         Switch(checked = checked, onCheckedChange = onCheckedChange)
+    }
+}
+
+/**
+ * The installed extensions: each with its icon, name and version, a switch, Options and Remove
+ * (after asking); then getting more from addons.mozilla.org and checking for updates.
+ * [onTabOpened] closes the settings when a tab opens behind them.
+ */
+@Composable
+fun ExtensionsSection(extensions: Extensions, onTabOpened: () -> Unit) {
+    val state by extensions.state.collectAsStateWithLifecycle()
+    var removing by remember { mutableStateOf<Extensions.Installed?>(null) }
+
+    Section(stringResource(R.string.settings_extensions))
+    when (state.bundled) {
+        Extensions.BundledStatus.NOT_STARTED -> Hint(stringResource(R.string.settings_extensions_not_started))
+        Extensions.BundledStatus.INSTALLING -> Hint(stringResource(R.string.settings_extensions_bundled_installing))
+        Extensions.BundledStatus.FAILED -> Hint(stringResource(R.string.settings_extensions_bundled_failed))
+        Extensions.BundledStatus.DONE -> if (state.installed.isEmpty()) Hint(stringResource(R.string.settings_extensions_none))
+    }
+    for (extension in state.installed) {
+        Column {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                val icon = extension.icon
+                if (icon != null) {
+                    Image(icon.asImageBitmap(), contentDescription = null, modifier = Modifier.size(28.dp))
+                } else {
+                    Spacer(Modifier.size(28.dp))
+                }
+                Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+                    Text(extension.name, style = MaterialTheme.typography.bodyLarge)
+                    val version = stringResource(R.string.settings_extension_version, extension.version, if (extension.enabled) "" else stringResource(R.string.settings_extension_off))
+                    Hint(version.trim())
+                }
+                Switch(checked = extension.enabled, onCheckedChange = { extensions.setEnabled(extension.id, it) })
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                if (extension.optionsUrl != null) {
+                    TextButton(onClick = { if (extensions.openOptions(extension.id)) onTabOpened() }, enabled = extension.enabled) {
+                        Text(stringResource(R.string.settings_extension_options))
+                    }
+                }
+                TextButton(onClick = { removing = extension }) { Text(stringResource(R.string.settings_extension_remove)) }
+            }
+        }
+    }
+    FlowRowButtons(
+        listOf(
+            stringResource(R.string.settings_extensions_get) to { if (extensions.openAddonsSite()) onTabOpened() },
+            stringResource(R.string.settings_extensions_check) to { extensions.checkForUpdates() },
+        ),
+        enabled = state.bundled != Extensions.BundledStatus.NOT_STARTED,
+    )
+    when (val update = state.update) {
+        Extensions.UpdateStatus.Checking -> Hint(stringResource(R.string.settings_extensions_checking))
+        is Extensions.UpdateStatus.Done -> Hint(
+            when {
+                update.failed > 0 -> stringResource(R.string.settings_extensions_update_failed)
+                update.updated > 0 -> stringResource(R.string.settings_extensions_updated, update.updated)
+                else -> stringResource(R.string.settings_extensions_up_to_date)
+            },
+        )
+        null -> Unit
+    }
+    Hint(stringResource(R.string.settings_extensions_note))
+
+    removing?.let { extension ->
+        AlertDialog(
+            onDismissRequest = { removing = null },
+            title = { Text(stringResource(R.string.settings_extension_remove_title, extension.name)) },
+            text = { Text(stringResource(R.string.settings_extension_remove_message)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    extensions.remove(extension.id)
+                    removing = null
+                }) { Text(stringResource(R.string.settings_extension_remove)) }
+            },
+            dismissButton = { TextButton(onClick = { removing = null }) { Text(stringResource(R.string.dialog_cancel)) } },
+        )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun FlowRowButtons(buttons: List<Pair<String, () -> Unit>>, enabled: Boolean) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        for ((label, onClick) in buttons) {
+            OutlinedButton(onClick = onClick, enabled = enabled) { Text(label) }
+        }
     }
 }

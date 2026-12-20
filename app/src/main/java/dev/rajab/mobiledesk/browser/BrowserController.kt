@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import org.mozilla.geckoview.ContentBlocking
+import org.mozilla.geckoview.GeckoResult
 import org.mozilla.geckoview.GeckoRuntime
 import org.mozilla.geckoview.GeckoRuntimeSettings
 import org.mozilla.geckoview.GeckoSession
@@ -57,11 +58,13 @@ class BrowserController(private val context: Context) : TabbedWindow.Controller 
     override var extension: WebExtension? = null
         private set
 
-    override val adBlocker = AdBlocker(
+    override val extensions = Extensions(
         context,
-        object : AdBlocker.Host {
-            override fun openTab(url: String) {
-                shownWindow()?.newTab(url)
+        object : Extensions.Host {
+            override fun openTab(url: String): Boolean {
+                val window = shownWindow() ?: return false
+                window.newTab(url)
+                return true
             }
 
             override fun newTab(select: Boolean): GeckoSession? = shownWindow()?.newTabForExtension(select)
@@ -70,7 +73,17 @@ class BrowserController(private val context: Context) : TabbedWindow.Controller 
 
             override fun closePopup() = windows.forEach(TabbedWindow::closeExtensionPopup)
 
-            override fun onReady(extension: WebExtension) = windows.forEach { it.attachAdBlocker(extension) }
+            override fun onReady(extension: WebExtension) = windows.forEach { it.attachExtension(extension) }
+
+            override fun onGone(extension: WebExtension) = windows.forEach { it.detachExtension(extension) }
+
+            // In the window shown, or the first one, which shows it when it is shown.
+            override fun ask(request: Extensions.PermissionRequest): GeckoResult<Boolean> =
+                (shownWindow() ?: windows.firstOrNull())?.askExtension(request) ?: GeckoResult.fromValue(false)
+
+            override fun onInstallFailed(name: String?, code: Int) {
+                (shownWindow() ?: windows.firstOrNull())?.showExtensionInstallFailed(name, code)
+            }
         },
     )
 
@@ -286,7 +299,7 @@ class BrowserController(private val context: Context) : TabbedWindow.Controller 
         runtime = it
         ProcessLifecycleOwner.get().lifecycle.addObserver(saveOnPause)
         installExtension(it)
-        adBlocker.start(it)
+        extensions.start(it)
         FilePicker.clearOldUploads(context)
     }
 
