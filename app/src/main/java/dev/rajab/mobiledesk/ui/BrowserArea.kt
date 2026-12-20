@@ -37,6 +37,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.rajab.mobiledesk.display.FrameSize
 import dev.rajab.mobiledesk.display.PointerCursor
+import dev.rajab.mobiledesk.input.Haptic
 import dev.rajab.mobiledesk.input.MouseButton
 import dev.rajab.mobiledesk.input.MouseSample
 import dev.rajab.mobiledesk.screen.BrowserHost
@@ -51,6 +52,7 @@ import dev.rajab.mobiledesk.screen.BrowserHost
 fun BrowserArea(host: BrowserHost, modifier: Modifier = Modifier) {
     val pageSize by host.pageSize.collectAsStateWithLifecycle()
     val pointer by host.pointer.collectAsStateWithLifecycle()
+    val haptic = LocalHaptics.current
     val cursorShape by host.cursor.collectAsStateWithLifecycle()
     var areaSize by remember { mutableStateOf(IntSize.Zero) }
     val page by rememberUpdatedState(pageSize)
@@ -65,7 +67,7 @@ fun BrowserArea(host: BrowserHost, modifier: Modifier = Modifier) {
         modifier
             .clipToBounds()
             .onSizeChanged { areaSize = it }
-            .pointerInput(host) { awaitEachGesture { touchGesture(host) { page } } }
+            .pointerInput(host) { awaitEachGesture { touchGesture(host, haptic) { page } } }
             .pointerInput(host) { awaitPointerEventScope { mouseEvents(host) { page } } },
     ) {
         AndroidView(
@@ -103,7 +105,7 @@ private enum class TouchOutcome { TAP, DRAG, CANCEL }
 private fun AwaitPointerEventScope.toPage(position: Offset, page: FrameSize) =
     Offset(position.x * page.width / size.width.coerceAtLeast(1), position.y * page.height / size.height.coerceAtLeast(1))
 
-private suspend fun AwaitPointerEventScope.touchGesture(host: BrowserHost, page: () -> FrameSize?) {
+private suspend fun AwaitPointerEventScope.touchGesture(host: BrowserHost, haptic: (Haptic) -> Unit, page: () -> FrameSize?) {
     val down = awaitFirstDown(requireUnconsumed = false)
     if (down.type == PointerType.Mouse) return
     val start = toPage(down.position, page() ?: return)
@@ -126,6 +128,7 @@ private suspend fun AwaitPointerEventScope.touchGesture(host: BrowserHost, page:
         }
         // Held still: a right-click, as a long press is on touchscreen laptops.
         null -> {
+            haptic(Haptic.LONG_PRESS)
             host.moveTo(start.x, start.y)
             host.click(MouseButton.SECONDARY)
             waitForUp(down.id)

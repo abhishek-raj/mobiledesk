@@ -17,6 +17,8 @@ import kotlin.math.hypot
 class TouchpadGestures(
     private val naturalScroll: () -> Boolean,
     private val sensitivity: () -> Float = { 1f },
+    /** Vibrations for taps that click and for drags starting. */
+    private val feedback: (Haptic) -> Unit = {},
     private val emit: (MouseSample) -> Unit,
 ) {
     private class Finger(val downX: Float, val downY: Float, var x: Float, var y: Float, var timeMs: Long)
@@ -43,6 +45,7 @@ class TouchpadGestures(
             val lastTap = lastTapUpMs
             if (lastTap != null && timeMs - lastTap <= DOUBLE_TAP_MS) {
                 tapDragging = true
+                feedback(Haptic.DRAG_START)
                 emit(sample(timeMs))
             }
             lastTapUpMs = null
@@ -133,6 +136,7 @@ class TouchpadGestures(
     }
 
     private fun click(button: Int, timeMs: Long) {
+        feedback(if (button == MotionEvent.BUTTON_SECONDARY) Haptic.RIGHT_CLICK else Haptic.CLICK)
         emit(sample(timeMs, extraButtons = button))
         emit(sample(timeMs))
     }

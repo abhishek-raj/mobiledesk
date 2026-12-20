@@ -80,7 +80,11 @@ function keys and arrows, so desktop sites and their shortcuts work as on a comp
   right-clicks). The choice is kept; with a hardware keyboard connected there is a separate
   choice, Pad only at first. Pages see the browser's new size at once. With the keyboard, the
   browser takes half the screen by default; settings change that between 30% and 75%. The screen stays on while
-  MobileDesk is shown (a setting turns that off). The ⚙
+  MobileDesk is shown (a setting turns that off).
+- **Haptic feedback**: a short vibration for on-screen keys (modifiers, Fn and ▾ too), the pad's
+  buttons, taps that click or right-click on the pad, the start of a tap-drag, and each step the
+  joystick scrolls; a stronger one for a long press that right-clicks the page. ⚙ turns it off
+  or makes it lighter; the phone's own touch feedback setting applies as well. The ⚙
   button on the pad opens the settings.
 
 ## How it works

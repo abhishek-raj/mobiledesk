@@ -1,7 +1,6 @@
 package dev.rajab.mobiledesk.ui
 
 import android.content.res.Configuration
-import android.view.HapticFeedbackConstants
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -14,9 +13,11 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -28,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.rajab.mobiledesk.AppContainer
 import dev.rajab.mobiledesk.display.PageSize
+import dev.rajab.mobiledesk.input.Haptic
 import dev.rajab.mobiledesk.input.MouseButton
 import dev.rajab.mobiledesk.settings.DeskLayout
 
@@ -53,40 +55,46 @@ fun DeskScreen(container: AppContainer, version: String) {
         rootView.keepScreenOn = settings.keepScreenOn
         onDispose { rootView.keepScreenOn = false }
     }
+    DisposableEffect(rootView) {
+        container.haptics.view = rootView
+        onDispose { if (container.haptics.view === rootView) container.haptics.view = null }
+    }
 
-    BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black).safeDrawingPadding()) {
-        val browserHeight = layout.browserHeight(
-            total = maxHeight.value,
-            fraction = settings.browserFraction,
-            keyboard = keyboardHeight(settings.functionKeys).value,
-            minPad = MIN_PAD_HEIGHT.value,
-        ).dp
-        Column(Modifier.fillMaxSize()) {
-            // The area's new size reaches the browser, which tells pages the new screen size.
-            val browserOnly = layout == DeskLayout.BROWSER_ONLY
-            Box(Modifier.fillMaxWidth().height(if (browserOnly) browserHeight - RESTORE_STRIP_HEIGHT else browserHeight)) {
-                BrowserArea(container.host, Modifier.fillMaxSize())
-            }
-            if (browserOnly) RestoreStrip(Modifier.fillMaxWidth().height(RESTORE_STRIP_HEIGHT), onClick = nextLayout)
-            if (layout != DeskLayout.BROWSER_ONLY) {
-                Column(Modifier.fillMaxWidth().weight(1f).background(MaterialTheme.colorScheme.surfaceContainer)) {
-                    PointerPadArea(
-                        pad = container.pad,
-                        mode = settings.pointerMode,
-                        onModeChange = { mode -> container.settingsRepository.update { it.copy(pointerMode = mode) } },
-                        onOpenSettings = { showSettings = true },
-                        onNextLayout = nextLayout,
-                        modifier = Modifier.fillMaxWidth().weight(1f),
-                    )
-                    if (layout == DeskLayout.FULL) {
-                        DesktopKeyboard(
-                            keyboard = container.keyboard,
-                            functionKeys = settings.functionKeys,
-                            onToggleFunctionKeys = { container.settingsRepository.update { it.copy(functionKeys = !it.functionKeys) } },
-                            onMenuKey = { container.host.click(MouseButton.SECONDARY) },
-                            onHide = nextLayout,
-                            modifier = Modifier.fillMaxWidth(),
+    CompositionLocalProvider(LocalHaptics provides remember(container) { container.haptics::perform }) {
+        BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black).safeDrawingPadding()) {
+            val browserHeight = layout.browserHeight(
+                total = maxHeight.value,
+                fraction = settings.browserFraction,
+                keyboard = keyboardHeight(settings.functionKeys).value,
+                minPad = MIN_PAD_HEIGHT.value,
+            ).dp
+            Column(Modifier.fillMaxSize()) {
+                // The area's new size reaches the browser, which tells pages the new screen size.
+                val browserOnly = layout == DeskLayout.BROWSER_ONLY
+                Box(Modifier.fillMaxWidth().height(if (browserOnly) browserHeight - RESTORE_STRIP_HEIGHT else browserHeight)) {
+                    BrowserArea(container.host, Modifier.fillMaxSize())
+                }
+                if (browserOnly) RestoreStrip(Modifier.fillMaxWidth().height(RESTORE_STRIP_HEIGHT), onClick = nextLayout)
+                if (layout != DeskLayout.BROWSER_ONLY) {
+                    Column(Modifier.fillMaxWidth().weight(1f).background(MaterialTheme.colorScheme.surfaceContainer)) {
+                        PointerPadArea(
+                            pad = container.pad,
+                            mode = settings.pointerMode,
+                            onModeChange = { mode -> container.settingsRepository.update { it.copy(pointerMode = mode) } },
+                            onOpenSettings = { showSettings = true },
+                            onNextLayout = nextLayout,
+                            modifier = Modifier.fillMaxWidth().weight(1f),
                         )
+                        if (layout == DeskLayout.FULL) {
+                            DesktopKeyboard(
+                                keyboard = container.keyboard,
+                                functionKeys = settings.functionKeys,
+                                onToggleFunctionKeys = { container.settingsRepository.update { it.copy(functionKeys = !it.functionKeys) } },
+                                onMenuKey = { container.host.click(MouseButton.SECONDARY) },
+                                onHide = nextLayout,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
                     }
                 }
             }
@@ -114,12 +122,12 @@ private val RESTORE_STRIP_HEIGHT = 28.dp
 
 @Composable
 private fun RestoreStrip(modifier: Modifier, onClick: () -> Unit) {
-    val view = LocalView.current
+    val haptic = LocalHaptics.current
     Box(
         modifier
             .background(MaterialTheme.colorScheme.surfaceContainer)
             .clickable {
-                view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                haptic(Haptic.BUTTON)
                 onClick()
             },
         contentAlignment = Alignment.Center,

@@ -1,7 +1,6 @@
 package dev.rajab.mobiledesk.ui
 
 import android.os.SystemClock
-import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -38,13 +37,13 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.changedToDownIgnoreConsumed
 import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.rajab.mobiledesk.R
+import dev.rajab.mobiledesk.input.Haptic
 import dev.rajab.mobiledesk.input.PointerPad
 import dev.rajab.mobiledesk.settings.PointerMode
 
@@ -174,7 +173,7 @@ private fun PadSurface(pad: PointerPad, mode: PointerMode, modifier: Modifier) {
 @Composable
 private fun MouseButton(label: String, button: Int, pad: PointerPad, modifier: Modifier) {
     var pressed by remember { mutableStateOf(false) }
-    val view = LocalView.current
+    val haptic = LocalHaptics.current
     val colors = MaterialTheme.colorScheme
     Box(
         modifier = modifier
@@ -185,7 +184,7 @@ private fun MouseButton(label: String, button: Int, pad: PointerPad, modifier: M
                 awaitEachGesture {
                     val down = awaitFirstDown()
                     pressed = true
-                    view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                    haptic(Haptic.BUTTON)
                     pad.setButton(button, pressed = true, timeMs = down.uptimeMillis)
                     try {
                         waitForUpOrCancellation()
@@ -201,7 +200,7 @@ private fun MouseButton(label: String, button: Int, pad: PointerPad, modifier: M
 
 @Composable
 private fun PadButton(label: String, highlighted: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    val view = LocalView.current
+    val haptic = LocalHaptics.current
     val colors = MaterialTheme.colorScheme
     val currentOnClick by rememberUpdatedState(onClick)
     Box(
@@ -213,7 +212,7 @@ private fun PadButton(label: String, highlighted: Boolean, modifier: Modifier, o
                 awaitEachGesture {
                     awaitFirstDown()
                     if (waitForUpOrCancellation() != null) {
-                        view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                        haptic(Haptic.BUTTON)
                         currentOnClick()
                     }
                 }

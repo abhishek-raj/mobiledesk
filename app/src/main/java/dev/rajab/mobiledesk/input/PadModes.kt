@@ -1,6 +1,7 @@
 package dev.rajab.mobiledesk.input
 
 import android.view.MotionEvent
+import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.hypot
 
@@ -16,8 +17,12 @@ import kotlin.math.hypot
 class JoystickGestures(
     private val sensitivity: () -> Float,
     private val buttons: () -> Int,
+    /** Vibrations for taps that click, drags starting and each step scrolled. */
+    private val feedback: (Haptic) -> Unit = {},
     private val emit: (MouseSample) -> Unit,
 ) {
+    private val detents = ScrollDetents()
+
     var scrollMode = false
 
     private var finger: Long? = null
@@ -45,10 +50,12 @@ class JoystickGestures(
         this.y = y
         downMs = timeMs
         travelled = false
+        detents.reset()
         val lastTap = lastTapUpMs
         lastTapUpMs = null
         if (lastTap != null && timeMs - lastTap <= TouchpadGestures.DOUBLE_TAP_MS) {
             dragging = true
+            feedback(Haptic.DRAG_START)
             emit(sample(timeMs))
         }
     }
@@ -69,6 +76,7 @@ class JoystickGestures(
                 emit(sample(timeMs))
             }
             !travelled && timeMs - downMs <= TouchpadGestures.TAP_MS -> {
+                feedback(Haptic.CLICK)
                 emit(sample(timeMs, extraButtons = MotionEvent.BUTTON_PRIMARY))
                 emit(sample(timeMs))
                 lastTapUpMs = timeMs
@@ -96,6 +104,7 @@ class JoystickGestures(
         val dy = vy * elapsedMs
         // Pushing up scrolls up, whatever the touchpad's scrolling direction.
         emit(if (scrollMode) sample(timeMs, scroll = -dy, sideways = dx) else sample(timeMs, dx, dy))
+        if (scrollMode && detents.add(abs(dx) + abs(dy), timeMs)) feedback(Haptic.SCROLL_TICK)
     }
 
     private fun sample(timeMs: Long, dx: Float = 0f, dy: Float = 0f, scroll: Float = 0f, sideways: Float = 0f, extraButtons: Int = 0) =
@@ -147,6 +156,8 @@ class TrackballGestures(
     private val sensitivity: () -> Float,
     private val buttons: () -> Int,
     private val naturalScroll: () -> Boolean = { true },
+    /** Vibrations for taps that click. */
+    private val feedback: (Haptic) -> Unit = {},
     private val emit: (MouseSample) -> Unit,
 ) {
     /** The ball scrolls instead of moving the pointer, from the next touch. */
@@ -209,6 +220,7 @@ class TrackballGestures(
         val resting = timeMs - lastMoveMs > REST_MS
         when {
             !travelled && !stoppedRolling && timeMs - downMs <= TouchpadGestures.TAP_MS -> {
+                feedback(Haptic.CLICK)
                 emit(sample(timeMs, extraButtons = MotionEvent.BUTTON_PRIMARY))
                 emit(sample(timeMs))
             }

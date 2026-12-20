@@ -67,6 +67,11 @@ of anything that does not.
     Ctrl+plus zooms only the site.
 20. ⚙ "Keep the screen on": on (default), the phone does not lock while MobileDesk is shown;
     off, it locks after the usual timeout; the change applies at once.
+    ⚙ "Vibrate" (on by default): keys (Shift, Fn, ▾ too), pad buttons, the ▴ strip, touchpad
+    tap and two-finger tap, tap-and-hold drag start, joystick and trackball taps vibrate
+    briefly; the joystick in Scroll mode ticks as it scrolls; a long press on the page gives a
+    stronger buzz. Light feels weaker. Vibrate off, or the phone's touch feedback off
+    (Settings → Sound & vibration): nothing vibrates.
     Browser height 70%: the browser grows, the pad shrinks, the keyboard stays whole; the
     screen height pages see follows.
 21. ▾ beside Fn: the keyboard goes, the pad keeps its size and the browser grows into the

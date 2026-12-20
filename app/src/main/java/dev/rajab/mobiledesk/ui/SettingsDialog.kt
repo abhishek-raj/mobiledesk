@@ -45,6 +45,7 @@ import dev.rajab.mobiledesk.R
 import dev.rajab.mobiledesk.browser.Extensions
 import dev.rajab.mobiledesk.display.FrameSize
 import dev.rajab.mobiledesk.display.PageSize
+import dev.rajab.mobiledesk.input.HapticStrength
 import dev.rajab.mobiledesk.settings.DeskSettings
 import dev.rajab.mobiledesk.settings.PointerMode
 import kotlin.math.roundToInt
@@ -144,6 +145,29 @@ fun SettingsDialog(
                 SwitchRow(stringResource(R.string.settings_keep_screen_on), settings.keepScreenOn) { checked ->
                     onChange { it.copy(keepScreenOn = checked) }
                 }
+                SwitchRow(stringResource(R.string.settings_vibrate), settings.vibrate) { checked ->
+                    onChange { it.copy(vibrate = checked) }
+                }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for (strength in HapticStrength.entries) {
+                        FilterChip(
+                            selected = settings.vibrateStrength == strength,
+                            enabled = settings.vibrate,
+                            onClick = { onChange { it.copy(vibrateStrength = strength) } },
+                            label = {
+                                Text(
+                                    stringResource(
+                                        when (strength) {
+                                            HapticStrength.LIGHT -> R.string.settings_vibrate_light
+                                            HapticStrength.NORMAL -> R.string.settings_vibrate_normal
+                                        },
+                                    ),
+                                )
+                            },
+                        )
+                    }
+                }
+                Hint(stringResource(R.string.settings_vibrate_hint))
 
                 HorizontalDivider()
                 extensionsSection()

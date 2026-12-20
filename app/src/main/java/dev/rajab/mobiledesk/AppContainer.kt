@@ -8,6 +8,7 @@ import dev.rajab.mobiledesk.input.PointerPad
 import dev.rajab.mobiledesk.input.StickyModifiers
 import dev.rajab.mobiledesk.screen.BrowserHost
 import dev.rajab.mobiledesk.settings.SettingsRepository
+import dev.rajab.mobiledesk.ui.Haptics
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -25,9 +26,12 @@ class AppContainer(context: Context) {
 
     val keyboard = OnScreenKeyboard(host::key, StickyModifiers()).also { host.modifiers = it.modifiers }
 
+    val haptics = Haptics { settingsRepository.settings.value }
+
     val pad = PointerPad(
         naturalScroll = { settingsRepository.settings.value.naturalScroll },
         sensitivity = { settingsRepository.settings.value.sensitivity },
+        feedback = haptics::perform,
         emit = host::mouse,
     )
 

@@ -1,7 +1,6 @@
 package dev.rajab.mobiledesk.ui
 
 import android.os.SystemClock
-import android.view.HapticFeedbackConstants
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -27,12 +26,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.rajab.mobiledesk.input.Haptic
 import dev.rajab.mobiledesk.input.DeskKey
 import dev.rajab.mobiledesk.input.KeyboardLayout
 import dev.rajab.mobiledesk.input.OnScreenKeyboard
@@ -134,7 +133,7 @@ private enum class Highlight { NONE, ACTIVE, LOCKED }
 @Composable
 private fun KeyCell(label: String, highlight: Highlight, modifier: Modifier, large: Boolean = false, onPress: (down: Boolean) -> Unit) {
     var pressed by remember { mutableStateOf(false) }
-    val view = LocalView.current
+    val haptic = LocalHaptics.current
     val colors = MaterialTheme.colorScheme
     val currentOnPress by rememberUpdatedState(onPress)
     val background = when {
@@ -151,7 +150,7 @@ private fun KeyCell(label: String, highlight: Highlight, modifier: Modifier, lar
                     awaitFirstDown()
                     val press = currentOnPress
                     pressed = true
-                    view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                    haptic(Haptic.KEY)
                     press(true)
                     // Also when the key leaves the screen mid-press, so no key stays held.
                     try {

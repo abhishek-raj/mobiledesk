@@ -2,6 +2,7 @@ package dev.rajab.mobiledesk.settings
 
 import android.content.SharedPreferences
 import androidx.core.content.edit
+import dev.rajab.mobiledesk.input.HapticStrength
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -23,6 +24,8 @@ class SettingsRepository(private val preferences: SharedPreferences) {
             putFloat(KEY_BROWSER_FRACTION, settings.browserFraction)
             putBoolean(KEY_FUNCTION_KEYS, settings.functionKeys)
             putBoolean(KEY_KEEP_SCREEN_ON, settings.keepScreenOn)
+            putBoolean(KEY_VIBRATE, settings.vibrate)
+            putString(KEY_VIBRATE_STRENGTH, settings.vibrateStrength.name)
             putString(KEY_LAYOUT, settings.layout.name)
             putString(KEY_LAYOUT_WITH_KEYBOARD, settings.layoutWithKeyboard.name)
             // From before extensions could be switched off in their own list.
@@ -44,6 +47,10 @@ class SettingsRepository(private val preferences: SharedPreferences) {
             browserFraction = preferences.getFloat(KEY_BROWSER_FRACTION, defaults.browserFraction),
             functionKeys = preferences.getBoolean(KEY_FUNCTION_KEYS, defaults.functionKeys),
             keepScreenOn = preferences.getBoolean(KEY_KEEP_SCREEN_ON, defaults.keepScreenOn),
+            vibrate = preferences.getBoolean(KEY_VIBRATE, defaults.vibrate),
+            vibrateStrength = preferences.getString(KEY_VIBRATE_STRENGTH, null)
+                ?.let { name -> HapticStrength.entries.firstOrNull { it.name == name } }
+                ?: defaults.vibrateStrength,
             layout = layout(KEY_LAYOUT) ?: defaults.layout,
             layoutWithKeyboard = layout(KEY_LAYOUT_WITH_KEYBOARD) ?: defaults.layoutWithKeyboard,
         ).sanitized()
@@ -61,6 +68,8 @@ class SettingsRepository(private val preferences: SharedPreferences) {
         const val KEY_BROWSER_FRACTION = "browser_fraction"
         const val KEY_FUNCTION_KEYS = "function_keys"
         const val KEY_KEEP_SCREEN_ON = "keep_screen_on"
+        const val KEY_VIBRATE = "vibrate"
+        const val KEY_VIBRATE_STRENGTH = "vibrate_strength"
         const val KEY_LAYOUT = "layout"
         const val KEY_LAYOUT_WITH_KEYBOARD = "layout_with_keyboard"
         const val KEY_AD_BLOCKER = "ad_blocker"

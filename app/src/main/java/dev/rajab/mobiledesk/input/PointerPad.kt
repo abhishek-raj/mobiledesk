@@ -15,11 +15,13 @@ import kotlinx.coroutines.flow.asStateFlow
 class PointerPad(
     naturalScroll: () -> Boolean,
     sensitivity: () -> Float,
+    /** Vibrations for clicks, drags and scroll steps made on the pad. */
+    feedback: (Haptic) -> Unit = {},
     private val emit: (MouseSample) -> Unit,
 ) {
-    val touchpad = TouchpadGestures(naturalScroll, sensitivity, emit)
-    val joystick = JoystickGestures(sensitivity, touchpad::buttonState, emit)
-    val trackball = TrackballGestures(sensitivity, touchpad::buttonState, naturalScroll, emit)
+    val touchpad = TouchpadGestures(naturalScroll, sensitivity, feedback, emit)
+    val joystick = JoystickGestures(sensitivity, touchpad::buttonState, feedback, emit)
+    val trackball = TrackballGestures(sensitivity, touchpad::buttonState, naturalScroll, feedback, emit)
 
     var mode = PointerMode.TOUCHPAD
         private set

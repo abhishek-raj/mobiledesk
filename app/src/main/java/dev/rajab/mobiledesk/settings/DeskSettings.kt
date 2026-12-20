@@ -1,6 +1,7 @@
 package dev.rajab.mobiledesk.settings
 
 import dev.rajab.mobiledesk.display.PageSize
+import dev.rajab.mobiledesk.input.HapticStrength
 
 /** How the pointer pad moves the pointer. */
 enum class PointerMode {
@@ -66,6 +67,9 @@ data class DeskSettings(
     val functionKeys: Boolean = false,
     /** The phone's screen stays on while MobileDesk is shown. */
     val keepScreenOn: Boolean = true,
+    /** Keys, buttons and clicks vibrate (if the phone's touch feedback is on too). */
+    val vibrate: Boolean = true,
+    val vibrateStrength: HapticStrength = HapticStrength.NORMAL,
     /** The layout chosen without a hardware keyboard. */
     val layout: DeskLayout = DeskLayout.FULL,
     /** The layout chosen while a hardware keyboard is connected: the on-screen one is not needed. */
