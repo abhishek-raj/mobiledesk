@@ -1,8 +1,8 @@
 {
   "manifest_version": 2,
   "name": "MobileDesk browser support",
-  "description": "MobileDesk's browser support: opens links in new tabs on middle-click and Ctrl+click, zooms pages, and copies and pastes, as desktop browsers do.",
-  "version": "1.6",
+  "description": "MobileDesk's browser support: opens links in new tabs on middle-click and Ctrl+click, zooms pages, copies and pastes, and shows the address of the link under the pointer, as desktop browsers do.",
+  "version": "1.9",
   "browser_specific_settings": {
     "gecko": {
       "id": "browser@mobiledesk.rajab.dev"
@@ -35,6 +35,17 @@
       ],
       "js": [
         "clipboard.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_about_blank": true
+    },
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "hover.js"
       ],
       "run_at": "document_start",
       "all_frames": true,

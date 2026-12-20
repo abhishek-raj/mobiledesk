@@ -37,6 +37,9 @@ class AppContainer(context: Context) {
 
     init {
         scope.launch {
+            settingsRepository.settings.map { it.showLinkAddresses }.distinctUntilChanged().collect(browser::setShowLinkAddresses)
+        }
+        scope.launch {
             settingsRepository.settings.map { it.pointerMode }.distinctUntilChanged().collect {
                 pad.setMode(it, SystemClock.uptimeMillis())
             }

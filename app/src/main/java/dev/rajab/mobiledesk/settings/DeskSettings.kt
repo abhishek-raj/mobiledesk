@@ -67,6 +67,8 @@ data class DeskSettings(
     val functionKeys: Boolean = false,
     /** The phone's screen stays on while MobileDesk is shown. */
     val keepScreenOn: Boolean = true,
+    /** The address of the link under the pointer shows at the bottom of the page, against fake links. */
+    val showLinkAddresses: Boolean = true,
     /** Keys, buttons and clicks vibrate (if the phone's touch feedback is on too). */
     val vibrate: Boolean = true,
     val vibrateStrength: HapticStrength = HapticStrength.NORMAL,

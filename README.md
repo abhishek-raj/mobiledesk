@@ -31,6 +31,15 @@ function keys and arrows, so desktop sites and their shortcuts work as on a comp
   Options (in a tab), Remove (after asking), "Get extensions" and "Check for updates"
   (also done by itself once a day). uBlock Origin comes preinstalled as the ad blocker;
   it can be turned off or removed like any other, and stays removed.
+- **Link addresses**: pointing at a link (or, with the pointer off the page, reaching it with Tab) shows its address at the
+  bottom left of the page, as desktop browsers do, to spot fake links: the site's own name
+  (the registrable domain, e.g. **evil.net** in `login.example.com.evil.net`, or after an `@`)
+  in bold, international hosts in their `xn--` form so look-alike letters show, other
+  addresses (`javascript:`, `mailto:`, `data:`, `file:`) as they are. Long addresses lose the
+  middle of their path, never the site's name. It moves to the right while the pointer is
+  under it; ⚙ "Show link addresses" turns it off. The registrable domain is found from a
+  built-in list of shared suffixes (co.uk, github.io and the like), not the full public
+  suffix list.
 - **Bookmarks and history**: Ctrl+D or the star beside the address bookmarks the page (filled
   while it is bookmarked) or removes it. The library button next to it, Ctrl+Shift+O and Ctrl+H
   open the bookmarks and history pages: search, open (middle- or Ctrl+click for a new tab),
@@ -171,7 +180,17 @@ DRM playback, which is asked first; the app asks Android for no permission but t
 Downloads go through MediaStore to Downloads/MobileDesk. Saved tabs (addresses, titles and
 Gecko's session state) stay in app-private storage. The bundled extension
 (`app/src/main/assets/mobiledesk/extension`) handles middle/Ctrl+click on links, the page menu,
-page zoom and copy and paste, reacting only to the user's own input.
+page zoom, copy and paste and the hovered link's address, reacting only to the user's own
+input (events a page makes up are ignored). The link shown is the one a click would follow:
+found from the innermost element under the pointer, inside closed shadow roots too, and up
+through slots and shadow hosts as the click goes, but never a link around a frame (the frame's
+own document reports its links); reported again when its address or the
+page's `<base>` changes, and when the button goes down. A link focused with the keyboard
+counts only right after a Tab or arrow key in that frame (not a script's `focus()`), and only
+shows while the pointer is off the page: it never stands in for the link under the pointer.
+Reports carry their time, so only the latest counts; the app applies at most 20 a second per
+tab, and forgets them when another page loads, the tab or window changes, or the pointer
+leaves the page (not on `pushState` or `#anchor` changes).
 
 Extensions install only when signed by Mozilla (Gecko's release-channel rule), only from https
 addresses, and only after

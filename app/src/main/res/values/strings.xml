@@ -110,6 +110,7 @@
     <string name="settings_vibrate_light">Light</string>
     <string name="settings_vibrate_normal">Normal</string>
     <string name="settings_vibrate_hint">Follows the phone\'s own touch feedback setting: off there, off here too.</string>
+    <string name="settings_show_link_addresses">Show link addresses at the bottom of the page (the site\'s own name in bold)</string>
     <string name="settings_about">MobileDesk %1$s · Apache License 2.0 · uses GeckoView (MPL 2.0)</string>
 
     <string name="dialog_site_says">%1$s says</string>

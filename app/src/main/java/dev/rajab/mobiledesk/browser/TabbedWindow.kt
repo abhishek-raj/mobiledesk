@@ -66,6 +66,9 @@ class TabbedWindow(
 
         val places: Places
 
+        /** Whether the address of the link under the pointer shows at the bottom of the page. */
+        val showLinkAddresses: StateFlow<Boolean>
+
         fun onPlacesRequest(request: JSONObject): GeckoResult<Any>
 
         fun setZoom(site: String, zoom: Float)
@@ -105,11 +108,15 @@ class TabbedWindow(
     }
 
     /** Shows this window on the virtual screen, over the others, or hides it. */
-    fun setVisible(visible: Boolean) = if (visible) view.show() else view.hide()
+    fun setVisible(visible: Boolean) {
+        if (!visible) selectedTab?.clearHoverLink()
+        if (visible) view.show() else view.hide()
+    }
 
     /** Whether this window is shown and someone can see it, so its page should run. */
     fun setShown(isShown: Boolean) {
         shown = isShown
+        if (!isShown) selectedTab?.clearHoverLink()
         // A page whose process went while out of sight comes back when seen.
         if (isShown) selectedTab?.takeIf { it.isCrashed }?.ensureOpen()
         applyActivity()
@@ -292,6 +299,8 @@ class TabbedWindow(
     override fun setZoom(site: String, zoom: Float) = controller.setZoom(site, zoom)
 
     override val places: Places get() = controller.places
+
+    val showLinkAddresses: StateFlow<Boolean> get() = controller.showLinkAddresses
 
     override fun onPlacesRequest(request: JSONObject): GeckoResult<Any> = controller.onPlacesRequest(request)
 

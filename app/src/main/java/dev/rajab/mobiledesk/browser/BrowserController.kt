@@ -88,6 +88,13 @@ class BrowserController(private val context: Context) : TabbedWindow.Controller 
         },
     )
 
+    private val _showLinkAddresses = MutableStateFlow(true)
+    override val showLinkAddresses: StateFlow<Boolean> = _showLinkAddresses.asStateFlow()
+
+    fun setShowLinkAddresses(show: Boolean) {
+        _showLinkAddresses.value = show
+    }
+
     override val places = Places(context)
     private val placesBridge = PlacesBridge(context, places)
 

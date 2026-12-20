@@ -145,6 +145,9 @@ fun SettingsDialog(
                 SwitchRow(stringResource(R.string.settings_keep_screen_on), settings.keepScreenOn) { checked ->
                     onChange { it.copy(keepScreenOn = checked) }
                 }
+                SwitchRow(stringResource(R.string.settings_show_link_addresses), settings.showLinkAddresses) { checked ->
+                    onChange { it.copy(showLinkAddresses = checked) }
+                }
                 SwitchRow(stringResource(R.string.settings_vibrate), settings.vibrate) { checked ->
                     onChange { it.copy(vibrate = checked) }
                 }
