@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -92,7 +93,8 @@ private fun KeyRow(
 ) {
     Row(Modifier.fillMaxWidth().height(height), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
         for (key in keys) {
-            val cell = Modifier.weight(key.weight)
+            // Keys fill their row, so the space between rows is only the gap and every touch in the row hits a key.
+            val cell = Modifier.weight(key.weight).fillMaxHeight()
             when (key) {
                 is DeskKey.Char -> KeyCell(KeyboardLayout.label(key, shift, capsLock), Highlight.NONE, cell, large = true) { down ->
                     if (down) keyboard.pressKey(key.keyCode) else keyboard.releaseKey(key.keyCode)
