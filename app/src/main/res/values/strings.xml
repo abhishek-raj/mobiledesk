@@ -22,6 +22,13 @@
     <string name="settings_natural_scroll">Natural scrolling (content follows the fingers)</string>
     <string name="settings_browser_height">Browser height: %1$d%% of the screen</string>
     <string name="settings_function_keys">F1–F12 keys (also Fn on the keyboard)</string>
+    <string name="settings_ad_blocker">Block ads and trackers (uBlock Origin)</string>
+    <string name="settings_ad_blocker_ready">uBlock Origin %1$s. Its button beside the address shows what it blocked and turns it off for a site.</string>
+    <string name="settings_ad_blocker_disabled">uBlock Origin %1$s is off; its settings and filter lists are kept.</string>
+    <string name="settings_ad_blocker_waiting">uBlock Origin is installed when the browser first starts.</string>
+    <string name="settings_ad_blocker_installing">Installing uBlock Origin…</string>
+    <string name="settings_ad_blocker_failed">uBlock Origin could not be installed; it is tried again when MobileDesk next starts.</string>
+    <string name="settings_ad_blocker_dashboard">uBlock Origin settings</string>
     <string name="settings_about">MobileDesk %1$s · Apache License 2.0 · uses GeckoView (MPL 2.0)</string>
 
     <string name="dialog_site_says">%1$s says</string>

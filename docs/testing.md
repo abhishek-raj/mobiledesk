@@ -83,3 +83,24 @@ of anything that does not.
 26. Force stop the app and reopen: windows and tabs come back.
 27. A connected Bluetooth keyboard types and its shortcuts work; a connected mouse points,
     clicks and scrolls on the page.
+
+## Ad blocker
+
+28. First start (or after clearing the app's data), with the internet on: ⚙ shows "uBlock
+    Origin 1.77.4" under the ad blocker switch within a few seconds, and a uBlock Origin
+    button appears at the right of the address bar. No permission question is shown.
+29. https://d3ward.github.io/toolz/adblock (or https://adblock-tester.com,
+    https://canyoublockit.com/testing/) scores high; a news site shows no ads. The button's
+    badge counts what was blocked on the page, per tab.
+30. The button opens uBlock Origin's popup under it, for the page shown: the big power button
+    turns blocking off for that site (reload: ads come back), the gear opens the dashboard in
+    a new tab. Esc, a click beside the popup, or the button again closes it.
+31. ⚙ → "uBlock Origin settings": the dashboard opens in a tab (filter lists, my filters).
+32. ⚙ → switch off: the button goes and ads show again after a reload; switch on: back, with
+    the same settings (e.g. a site turned off in step 30 is still off).
+33. Force stop and reopen: uBlock Origin is still there, not installed again (its dashboard
+    keeps custom filters), and the switch is as left.
+34. The built-in extension still works: middle-click / Ctrl+click a link opens a new tab;
+    Ctrl+plus zooms; right-click on the page shows the menu; Ctrl+C/V in a page.
+35. https://addons.mozilla.org: "Add to Firefox" on another extension does not install it (at
+    most its .xpi file is downloaded).

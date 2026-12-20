@@ -30,6 +30,8 @@ data class PageState(
     val lastError: String? = null,
     /** Page zoom, 1 = 100%. */
     val zoom: Float = 1f,
+    /** uBlock Origin's count of what it blocked on this page, as on its toolbar button. */
+    val adBlockerBadge: String? = null,
 )
 
 /**
@@ -194,6 +196,17 @@ class BrowserSession(
     }
 
     val isOpen: Boolean get() = session.isOpen
+
+    /** Follows uBlock Origin's toolbar button for this tab: its count of blocked requests. */
+    fun attachAdBlocker(extension: WebExtension) {
+        session.webExtensionController.setActionDelegate(
+            extension,
+            object : WebExtension.ActionDelegate {
+                override fun onBrowserAction(extension: WebExtension, session: GeckoSession?, action: WebExtension.Action) =
+                    _page.update { it.copy(adBlockerBadge = action.badgeText?.takeIf(String::isNotBlank)) }
+            },
+        )
+    }
 
     /** Takes requests from MobileDesk's built-in extension in this tab's pages (see assets/mobiledesk/extension). */
     fun attach(extension: WebExtension) {

@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.stateIn
 import org.mozilla.geckoview.ContentBlocking
 import org.mozilla.geckoview.GeckoRuntime
 import org.mozilla.geckoview.GeckoRuntimeSettings
+import org.mozilla.geckoview.GeckoSession
 import org.mozilla.geckoview.WebExtension
 
 /** The browser's windows in order, and which one is on the phone's screen (-1 if none). */
@@ -55,6 +56,23 @@ class BrowserController(private val context: Context) : TabbedWindow.Controller 
 
     override var extension: WebExtension? = null
         private set
+
+    override val adBlocker = AdBlocker(
+        context,
+        object : AdBlocker.Host {
+            override fun openTab(url: String) {
+                shownWindow()?.newTab(url)
+            }
+
+            override fun newTab(select: Boolean): GeckoSession? = shownWindow()?.newTabForExtension(select)
+
+            override fun showPopup(popup: GeckoSession): Boolean = shownWindow()?.showExtensionPopup(popup) ?: false
+
+            override fun closePopup() = windows.forEach(TabbedWindow::closeExtensionPopup)
+
+            override fun onReady(extension: WebExtension) = windows.forEach { it.attachAdBlocker(extension) }
+        },
+    )
 
     override val downloads = BrowserDownloads(context)
     override val clipboard = BrowserClipboard(context)
@@ -223,6 +241,8 @@ class BrowserController(private val context: Context) : TabbedWindow.Controller 
         screen = it
     }
 
+    private fun shownWindow(): TabbedWindow? = windows.getOrNull(active)
+
     private fun publish() {
         windows.forEachIndexed { index, window ->
             window.setLabel(if (windows.size > 1) "${index + 1}/${windows.size}" else null)
@@ -266,6 +286,7 @@ class BrowserController(private val context: Context) : TabbedWindow.Controller 
         runtime = it
         ProcessLifecycleOwner.get().lifecycle.addObserver(saveOnPause)
         installExtension(it)
+        adBlocker.start(it)
         FilePicker.clearOldUploads(context)
     }
 

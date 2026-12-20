@@ -14,8 +14,11 @@ import android.view.View
 import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.widget.FrameLayout
 import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
@@ -65,6 +68,16 @@ class BrowserWindow(
     private lateinit var downloadBar: TextView
     private lateinit var contextMenu: ContextMenu
     private val hideDownloadBar = Runnable { if (::downloadBar.isInitialized) downloadBar.visibility = View.GONE }
+
+    // uBlock Origin's toolbar button, with its count of blocked requests, and its popup.
+    private lateinit var adBlockerButton: FrameLayout
+    private lateinit var adBlockerIcon: ImageView
+    private lateinit var adBlockerBadge: TextView
+    private lateinit var popupLayer: FrameLayout
+    private lateinit var popupView: GeckoView
+    private var popup: GeckoSession? = null
+
+    val isPopupShowing: Boolean get() = popup != null
 
     // Where the page's dialogs are shown, above the page.
     private lateinit var dialogLayer: FrameLayout
@@ -142,6 +155,32 @@ class BrowserWindow(
         zoomLabel = zoomButton("100%") { tab?.resetZoom() }.apply { minWidth = ZOOM_LABEL_WIDTH_PX }
         val zoomOut = zoomButton("−") { tab?.zoomStep(-1) }
         val zoomIn = zoomButton("+") { tab?.zoomStep(1) }
+        adBlockerIcon = ImageView(context).apply { scaleType = ImageView.ScaleType.FIT_CENTER }
+        adBlockerBadge = TextView(context).apply {
+            setTextColor(Color.WHITE)
+            setTextSize(TypedValue.COMPLEX_UNIT_PX, BADGE_TEXT_PX)
+            background = GradientDrawable().apply {
+                cornerRadius = BADGE_TEXT_PX
+                setColor(BADGE_COLOR)
+            }
+            setPadding(3, 0, 3, 0)
+            isSingleLine = true
+            visibility = View.GONE
+        }
+        adBlockerButton = FrameLayout(context).apply {
+            val ripple = TypedValue()
+            context.theme.resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, ripple, true)
+            setBackgroundResource(ripple.resourceId)
+            addView(adBlockerIcon, FrameLayout.LayoutParams(AD_BLOCKER_ICON_PX, AD_BLOCKER_ICON_PX, Gravity.CENTER))
+            addView(
+                adBlockerBadge,
+                FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.END),
+            )
+            contentDescription = "uBlock Origin"
+            isFocusable = false
+            visibility = View.GONE
+            setOnClickListener { owner.adBlocker.togglePopup() }
+        }
         val row = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -153,6 +192,7 @@ class BrowserWindow(
             addView(zoomOut, LinearLayout.LayoutParams(BrowserStyle.BUTTON_SIZE_PX, LinearLayout.LayoutParams.MATCH_PARENT))
             addView(zoomLabel, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.MATCH_PARENT))
             addView(zoomIn, LinearLayout.LayoutParams(BrowserStyle.BUTTON_SIZE_PX, LinearLayout.LayoutParams.MATCH_PARENT))
+            addView(adBlockerButton, LinearLayout.LayoutParams(BrowserStyle.BUTTON_SIZE_PX + 4, LinearLayout.LayoutParams.MATCH_PARENT))
         }
         downloadBar = TextView(context).apply {
             setBackgroundColor(BrowserStyle.BAR_COLOR)
@@ -197,10 +237,25 @@ class BrowserWindow(
         }
         val menuLayer = FrameLayout(context)
         contextMenu = ContextMenu(context, menuLayer, onClosed = ::focusPage)
+        // A texture rather than a surface, so it shows above the page, which is a surface.
+        popupView = GeckoView(context).apply {
+            setViewBackend(GeckoView.BACKEND_TEXTURE_VIEW)
+            isFocusable = true
+            isFocusableInTouchMode = true
+            background = GradientDrawable().apply { setColor(BrowserStyle.BAR_COLOR) }
+            elevation = POPUP_ELEVATION_PX
+        }
+        popupLayer = FrameLayout(context).apply {
+            visibility = View.GONE
+            // A click beside the popup closes it, as on desktop browsers.
+            setOnClickListener { closeExtensionPopup() }
+            addView(popupView, FrameLayout.LayoutParams(POPUP_WIDTH_PX, POPUP_HEIGHT_PX, Gravity.TOP or Gravity.END))
+        }
         setContentView(
             FrameLayout(context).apply {
                 addView(column)
                 addView(menuLayer)
+                addView(popupLayer)
                 addView(dialogLayer)
             },
         )
@@ -236,6 +291,14 @@ class BrowserWindow(
                     .collect { (labels, selected, label) -> tabStrip.update(labels, selected, label) }
             }
             launch { owner.downloads.downloads.collect(::showDownloads) }
+            launch {
+                owner.adBlocker.state.collect { state ->
+                    val shown = state.status == AdBlocker.Status.READY && state.enabled
+                    adBlockerButton.visibility = if (shown) View.VISIBLE else View.GONE
+                    adBlockerIcon.setImageBitmap(state.icon)
+                    if (!shown) closeExtensionPopup()
+                }
+            }
         }
         observeTab()
     }
@@ -256,6 +319,7 @@ class BrowserWindow(
     }
 
     override fun onStop() {
+        closeExtensionPopup()
         scope?.cancel()
         scope = null
         tabJob = null
@@ -282,10 +346,41 @@ class BrowserWindow(
         tab.session.permissionDelegate = permissions
     }
 
+    /**
+     * Shows an extension's [session] (uBlock Origin's popup) under the toolbar's right end, above
+     * the page, until a click beside it, Esc, or the popup closes itself.
+     */
+    fun showExtensionPopup(session: GeckoSession): Boolean {
+        if (!::popupView.isInitialized) return false
+        closeExtensionPopup()
+        if (::contextMenu.isInitialized) contextMenu.close()
+        popup = session
+        val top = if (toolbar.visibility == View.VISIBLE) toolbar.height else 0
+        val room = (window?.decorView?.height ?: 0) - top - POPUP_MARGIN_PX
+        popupView.layoutParams = (popupView.layoutParams as FrameLayout.LayoutParams).apply {
+            topMargin = top
+            height = if (room > 0) minOf(POPUP_HEIGHT_PX, room) else POPUP_HEIGHT_PX
+        }
+        popupView.setSession(session)
+        popupLayer.visibility = View.VISIBLE
+        popupView.requestFocus()
+        return true
+    }
+
+    fun closeExtensionPopup() {
+        val session = popup ?: return
+        popup = null
+        popupView.releaseSession()
+        popupLayer.visibility = View.GONE
+        owner.adBlocker.onPopupClosed(session)
+        focusPage()
+    }
+
     /** Shows [newTab]'s page, or none. */
     fun showTab(newTab: BrowserSession?) {
         if (newTab === tab) return
         if (::contextMenu.isInitialized) contextMenu.close()
+        closeExtensionPopup()
         findBar.close()
         tab = newTab
         findBar.finder = newTab?.session?.finder
@@ -300,6 +395,14 @@ class BrowserWindow(
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         // An open dialog or menu takes the keyboard; shortcuts and the page wait until it closes.
         if (::contextMenu.isInitialized && contextMenu.isShowing) return contextMenu.onKey(event)
+        // The popup takes the keyboard; Esc closes it.
+        if (popup != null) {
+            if (event.keyCode == KeyEvent.KEYCODE_ESCAPE) {
+                if (event.action == KeyEvent.ACTION_UP) closeExtensionPopup()
+                return true
+            }
+            return super.dispatchKeyEvent(event)
+        }
         if (::prompts.isInitialized) {
             if (prompts.swallowsRelease(event)) return true
             if (prompts.isShowing) return prompts.onKey(event) || super.dispatchKeyEvent(event)
@@ -349,6 +452,8 @@ class BrowserWindow(
                 progress.visibility = if (state.loading) View.VISIBLE else View.INVISIBLE
                 progress.progress = state.progress
                 zoomLabel.text = context.getString(R.string.browser_zoom_percent, Math.round(state.zoom * 100))
+                adBlockerBadge.text = state.adBlockerBadge.orEmpty()
+                adBlockerBadge.visibility = if (state.adBlockerBadge == null) View.GONE else View.VISIBLE
                 back.isEnabled = state.canGoBack
                 forward.isEnabled = state.canGoForward
                 // Never overwrite what the user is typing.
@@ -572,6 +677,13 @@ class BrowserWindow(
         const val DOWNLOAD_BAR_SHOWN_MS = 6000L
         const val SEARCH_LABEL_CHARS = 24
         const val ZOOM_LABEL_WIDTH_PX = 56
+        const val AD_BLOCKER_ICON_PX = 22
+        const val BADGE_TEXT_PX = 10f
+        val BADGE_COLOR = Color.rgb(0x80, 0x00, 0x00)
+        const val POPUP_WIDTH_PX = 380
+        const val POPUP_HEIGHT_PX = 560
+        const val POPUP_ELEVATION_PX = 12f
+        const val POPUP_MARGIN_PX = 8
         val ZOOM_IN_KEYS = setOf(KeyEvent.KEYCODE_EQUALS, KeyEvent.KEYCODE_PLUS, KeyEvent.KEYCODE_NUMPAD_ADD)
         val ZOOM_OUT_KEYS = setOf(KeyEvent.KEYCODE_MINUS, KeyEvent.KEYCODE_NUMPAD_SUBTRACT)
     }

@@ -39,6 +39,7 @@ import dev.rajab.mobiledesk.settings.DeskLayout
 fun DeskScreen(container: AppContainer, version: String) {
     val settings by container.settingsRepository.settings.collectAsStateWithLifecycle()
     val pageSize by container.host.pageSize.collectAsStateWithLifecycle()
+    val adBlocker by container.browser.adBlocker.state.collectAsStateWithLifecycle()
     var showSettings by rememberSaveable { mutableStateOf(false) }
     val configuration = LocalConfiguration.current
     val hardwareKeyboard = configuration.keyboard == Configuration.KEYBOARD_QWERTY &&
@@ -91,6 +92,10 @@ fun DeskScreen(container: AppContainer, version: String) {
             pageSize = pageSize,
             automaticWidth = container.host.areaWidth?.let(PageSize::nearestWidth),
             version = version,
+            adBlocker = adBlocker,
+            onOpenAdBlockerDashboard = {
+                if (container.browser.adBlocker.openDashboard()) showSettings = false
+            },
             onChange = container.settingsRepository::update,
             onDismiss = { showSettings = false },
         )

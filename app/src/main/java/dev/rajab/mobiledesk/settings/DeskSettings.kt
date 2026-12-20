@@ -68,6 +68,8 @@ data class DeskSettings(
     val layout: DeskLayout = DeskLayout.FULL,
     /** The layout chosen while a hardware keyboard is connected: the on-screen one is not needed. */
     val layoutWithKeyboard: DeskLayout = DeskLayout.PAD_ONLY,
+    /** uBlock Origin blocks ads and trackers. */
+    val adBlocker: Boolean = true,
 ) {
     /** The layout to show, with or without a [hardwareKeyboard]. */
     fun layoutFor(hardwareKeyboard: Boolean): DeskLayout = if (hardwareKeyboard) layoutWithKeyboard else layout

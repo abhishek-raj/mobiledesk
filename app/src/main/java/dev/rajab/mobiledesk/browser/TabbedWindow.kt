@@ -1,6 +1,8 @@
 package dev.rajab.mobiledesk.browser
 
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
 import dev.rajab.mobiledesk.display.FrameSize
 import dev.rajab.mobiledesk.screen.VirtualScreen
 import dev.rajab.mobiledesk.screen.WindowInput
@@ -49,6 +51,8 @@ class TabbedWindow(
         /** MobileDesk's built-in extension, once installed. */
         val extension: WebExtension?
 
+        val adBlocker: AdBlocker
+
         val downloads: BrowserDownloads
         val clipboard: BrowserClipboard
 
@@ -72,6 +76,7 @@ class TabbedWindow(
     private val closedTabs = ArrayDeque<Pair<Int, SavedTab>>()
 
     private val view = BrowserWindow(context, screen.display, this)
+    private val mainHandler = Handler(Looper.getMainLooper())
     val input = WindowInput(screen) { view.window?.decorView }
 
     // Whether this window is on the phone's screen and someone can see it.
@@ -203,7 +208,19 @@ class TabbedWindow(
         addTab(tab, opener = opener, select = true)
         applySelection()
         controller.onChanged()
+        activateWhenOpen(tab)
         return tab
+    }
+
+    // GeckoView opens a session a page asked for only after it is returned; until then the
+    // tab is skipped when tabs are marked active, so extensions would keep the opener as theirs.
+    private fun activateWhenOpen(tab: BrowserSession, attempts: Int = OPEN_CHECKS) {
+        mainHandler.postDelayed({
+            when {
+                tab.isOpen -> if (tab === tabList.selected) applyActivity()
+                attempts > 1 && tab in tabList.tabs -> activateWhenOpen(tab, attempts - 1)
+            }
+        }, OPEN_CHECK_MS)
     }
 
     override fun onChanged(tab: BrowserSession) {
@@ -247,7 +264,27 @@ class TabbedWindow(
     /** The built-in extension was installed: every tab takes its requests. */
     fun attach(extension: WebExtension) = tabList.tabs.forEach { it.attach(extension) }
 
+    /** uBlock Origin is ready: every tab shows its count of blocked requests. */
+    fun attachAdBlocker(extension: WebExtension) = tabList.tabs.forEach { it.attachAdBlocker(extension) }
+
+    val adBlocker: AdBlocker get() = controller.adBlocker
+
+    /** A tab for an extension to open: a new, unopened session that GeckoView opens and loads. */
+    fun newTabForExtension(select: Boolean): GeckoSession {
+        val tab = BrowserSession(runtime, this, openedByGecko = true)
+        addTab(tab, opener = selectedTab, select = select)
+        applySelection()
+        controller.onChanged()
+        return tab.session
+    }
+
+    /** Shows an extension's popup over this window's page; false if the window is not ready for it. */
+    fun showExtensionPopup(popup: GeckoSession): Boolean = view.showExtensionPopup(popup)
+
+    fun closeExtensionPopup() = view.closeExtensionPopup()
+
     override fun close() {
+        mainHandler.removeCallbacksAndMessages(null)
         view.dismiss()
         tabList.tabs.forEach(BrowserSession::close)
     }
@@ -255,6 +292,7 @@ class TabbedWindow(
     private fun addTab(tab: BrowserSession, opener: BrowserSession? = null, select: Boolean, index: Int? = null) {
         view.attach(tab)
         controller.extension?.let(tab::attach)
+        controller.adBlocker.extension?.let(tab::attachAdBlocker)
         tabList.add(tab, opener, select, index)
     }
 
@@ -280,6 +318,8 @@ class TabbedWindow(
             if (!tab.isOpen) continue
             val active = shown && tab === selected
             tab.session.setActive(active)
+            // Extensions act on the active tab, e.g. uBlock Origin's popup shows its page.
+            runtime.webExtensionController.setTabActive(tab.session, active)
             // Android keeps the shown page's process alive first when memory runs short.
             tab.session.setPriorityHint(if (active) GeckoSession.PRIORITY_HIGH else GeckoSession.PRIORITY_DEFAULT)
         }
@@ -287,5 +327,7 @@ class TabbedWindow(
 
     private companion object {
         const val MAX_CLOSED_TABS = 10
+        const val OPEN_CHECKS = 20
+        const val OPEN_CHECK_MS = 50L
     }
 }

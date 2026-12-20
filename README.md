@@ -18,6 +18,11 @@ function keys and arrows, so desktop sites and their shortcuts work as on a comp
   link/image, search), copy and paste (Ctrl+C/X/V), downloads to Downloads/MobileDesk, uploads,
   page dialogs, sign-in prompts, DRM (asks first), HTTPS-only with an error page, tracking
   protection, site isolation. Windows and tabs are restored when the app starts again.
+- **Ad blocker**: uBlock Origin, bundled and installed on the first start. Its button at the
+  right of the address bar shows how much it blocked on the page and opens its popup (turn it
+  off for a site, element picker, more); Esc or a click beside the popup closes it. A settings
+  switch turns it off and on (it stays installed, with its settings); "uBlock Origin settings"
+  opens its dashboard (filter lists, my filters) in a tab.
 - **Desktop size**: the width defaults to the standard desktop width (1280, 1920, 2560 or 3840)
   nearest the browser area's width in phone pixels; the height follows the area's shape.
   Settings pick another width and a display scale (100–200%), which enlarges everything as a
@@ -77,7 +82,7 @@ Code layout (`app/src/main/java/dev/rajab/mobiledesk`):
 
 | Package | What |
 |---|---|
-| `browser/` | GeckoView runtime, windows, tabs, toolbar, dialogs, downloads, the built-in extension's host side |
+| `browser/` | GeckoView runtime, windows, tabs, toolbar, dialogs, downloads, the built-in extension's host side, uBlock Origin |
 | `screen/` | `VirtualScreen` (the virtual display), `WindowInput` (events into a window), `BrowserHost` (which window the phone shows, the desktop size) |
 | `input/` | Pointer pad gestures (touchpad, joystick, trackball), the keyboard layout, sticky modifiers, key repeat |
 | `display/` | Desktop size choice, the pointer and its shapes |
@@ -133,6 +138,19 @@ Gecko's session state) stay in app-private storage. The bundled extension
 (`app/src/main/assets/mobiledesk/extension`) handles middle/Ctrl+click on links, the page menu,
 page zoom and copy and paste, reacting only to the user's own input.
 
+uBlock Origin (`app/src/main/assets/ublock/ublock-origin.xpi`) is the release Mozilla signed
+on addons.mozilla.org, byte for byte (version and SHA-256 below); Gecko checks that signature
+when installing it. `AdBlocker` accepts the permission prompts of that extension ID only,
+without asking, and refuses every other extension install, e.g. from a web page. When the
+browser starts, at most once a day, Gecko asks addons.mozilla.org for a newer uBlock Origin,
+which is installed the same way. To
+bundle a newer release: download it from
+https://addons.mozilla.org/firefox/addon/ublock-origin/, replace the file, and update
+`AdBlocker.BUNDLED_VERSION` and the line below.
+
+Bundled: uBlock Origin 1.77.4,
+SHA-256 `5ffd52b863d5a02a639423e90252f7a7f8866c5599e360970f4d1f69dfc4b74a`.
+
 Mozilla ships a GeckoView release every four weeks; keeping the version in
 `gradle/libs.versions.toml` current is the main security task.
 
@@ -143,11 +161,17 @@ Mozilla ships a GeckoView release every four weeks; keeping the version in
 - The keyboard is a US layout without dead keys, accents, word suggestions or voice input.
 - Android lets the app read the clipboard only while it has focus; text copied in another app
   reaches the browser once MobileDesk is in front again.
-- No extensions, site permission settings or date pickers yet; a site allowed DRM cannot be
-  disallowed again short of clearing the app's data.
+- No other extensions, site permission settings or date pickers yet; a site allowed DRM
+  cannot be disallowed again short of clearing the app's data.
 
 ## License
 
 MobileDesk is licensed under the [Apache License 2.0](LICENSE). It is based on LinkDesk and
 uses Mozilla [GeckoView](https://mozilla.github.io/geckoview/) (MPL-2.0, unmodified) and
 AndroidX/Jetpack Compose (Apache-2.0).
+
+The APK also carries [uBlock Origin](https://github.com/gorhill/uBlock) by Raymond Hill and
+contributors, unmodified, as a separate program alongside MobileDesk (an aggregate): it is
+licensed under the GNU General Public License v3.0 (`LICENSE.txt` inside the `.xpi`), and its
+source code for the bundled version is at https://github.com/gorhill/uBlock/tree/1.77.4. The
+GPL covers uBlock Origin only, not MobileDesk's own code.

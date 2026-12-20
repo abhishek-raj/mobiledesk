@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import dev.rajab.mobiledesk.R
+import dev.rajab.mobiledesk.browser.AdBlocker
 import dev.rajab.mobiledesk.display.FrameSize
 import dev.rajab.mobiledesk.display.PageSize
 import dev.rajab.mobiledesk.settings.DeskSettings
@@ -39,6 +40,8 @@ fun SettingsDialog(
     pageSize: FrameSize?,
     automaticWidth: Int?,
     version: String,
+    adBlocker: AdBlocker.State,
+    onOpenAdBlockerDashboard: () -> Unit,
     onChange: ((DeskSettings) -> DeskSettings) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -121,6 +124,28 @@ fun SettingsDialog(
                 SwitchRow(stringResource(R.string.settings_function_keys), settings.functionKeys) { checked ->
                     onChange { it.copy(functionKeys = checked) }
                 }
+
+                HorizontalDivider()
+                SwitchRow(stringResource(R.string.settings_ad_blocker), settings.adBlocker) { checked ->
+                    onChange { it.copy(adBlocker = checked) }
+                }
+                val blockerVersion = adBlocker.version.orEmpty()
+                Hint(
+                    when (adBlocker.status) {
+                        AdBlocker.Status.NOT_STARTED -> stringResource(R.string.settings_ad_blocker_waiting)
+                        AdBlocker.Status.INSTALLING -> stringResource(R.string.settings_ad_blocker_installing)
+                        AdBlocker.Status.FAILED -> stringResource(R.string.settings_ad_blocker_failed)
+                        AdBlocker.Status.READY -> if (adBlocker.enabled) {
+                            stringResource(R.string.settings_ad_blocker_ready, blockerVersion)
+                        } else {
+                            stringResource(R.string.settings_ad_blocker_disabled, blockerVersion)
+                        }
+                    },
+                )
+                TextButton(
+                    onClick = onOpenAdBlockerDashboard,
+                    enabled = adBlocker.status == AdBlocker.Status.READY && adBlocker.enabled,
+                ) { Text(stringResource(R.string.settings_ad_blocker_dashboard)) }
 
                 HorizontalDivider()
                 Hint(stringResource(R.string.settings_about, version))
