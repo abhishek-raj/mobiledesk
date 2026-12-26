@@ -118,6 +118,10 @@
     <string name="settings_show_link_addresses">Show link addresses at the bottom of the page (the site\'s own name in bold)</string>
     <string name="settings_extension_private">Allow in private windows</string>
     <string name="settings_block_private_screenshots">Block screenshots of private windows</string>
+    <string name="settings_clear_cert_exceptions">Clear certificate exceptions</string>
+    <string name="settings_clear_cert_exceptions_hint">Forgets every site you chose \"Accept the Risk and Continue\" for, so they show their certificate warning again.</string>
+    <string name="settings_clear_cert_exceptions_done">Certificate exceptions cleared. Those sites show their certificate warning again.</string>
+    <string name="settings_clear_cert_exceptions_failed">Couldn\'t clear certificate exceptions yet. Try again in a moment.</string>
     <string name="settings_about">MobileDesk %1$s · Apache License 2.0 · uses GeckoView (MPL 2.0)</string>
 
     <string name="dialog_site_says">%1$s says</string>

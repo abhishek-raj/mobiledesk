@@ -16,7 +16,8 @@ function keys and arrows, so desktop sites and their shortcuts work as on a comp
   address bar (Ctrl+L), find (Ctrl+F, F3), page zoom (Ctrl+plus/minus/0), back and forward
   (Alt+←/→), reload (F5), full screen (F11), right-click menu (open in new tab, save, copy
   link/image, search), copy and paste (Ctrl+C/X/V), downloads to Downloads/MobileDesk, uploads,
-  page dialogs, sign-in prompts, DRM (asks first), HTTPS-only with an error page, tracking
+  page dialogs, sign-in prompts, DRM (asks first), HTTPS-only with an error page, Firefox's
+  certificate warning with "Accept the Risk and Continue", tracking
   protection, site isolation. Windows and tabs are restored when the app starts again. A tab
   whose page process crashed or was ended by Android (e.g. short of memory) shows ⚠ in the tab
   strip and reopens where it was when shown, reloaded or selected; the tab on screen reopens
@@ -185,7 +186,8 @@ DRM playback, which is asked first; the app asks Android for no permission but t
 Downloads go through MediaStore to Downloads/MobileDesk. Saved tabs (addresses, titles and
 Gecko's session state) stay in app-private storage. The bundled extension
 (`app/src/main/assets/mobiledesk/extension`) handles middle/Ctrl+click on links, the page menu,
-page zoom, copy and paste and the hovered link's address, reacting only to the user's own
+page zoom, copy and paste and the hovered link's address, and clears certificate exceptions
+for ⚙ (its only privileged part, see below), reacting only to the user's own
 input (events a page makes up are ignored). The link shown is the one a click would follow:
 found from the innermost element under the pointer, inside closed shadow roots too, and up
 through slots and shadow hosts as the click goes, but never a link around a frame (the frame's
@@ -215,6 +217,23 @@ https://addons.mozilla.org/firefox/addon/ublock-origin/, replace the file, and u
 Bundled: uBlock Origin 1.77.4,
 SHA-256 `5ffd52b863d5a02a639423e90252f7a7f8866c5599e360970f4d1f69dfc4b74a`.
 
+Certificate errors show Firefox's warning (`app/src/main/assets/mobiledesk/error.html`): "Go
+back" first, and "Advanced…" with the reason (unknown issuer, self-signed, expired or not yet
+valid, wrong host name, revoked), the NSS error code and the certificate (issued to and by,
+validity, names, SHA-256 fingerprint). The details come from Gecko
+(`document.getFailedCertSecurityInfo()`, which Gecko gives error pages; GeckoView's
+`onLoadError` carries no certificate), never from the page's address, and are shown only as
+text. "Accept the Risk and Continue" is offered only for errors Gecko lets the user override
+(`ERROR_SECURITY_BAD_CERT`); it calls Gecko's `document.addCertException()`, which remembers that
+certificate for that host and port, permanently in normal windows and in memory in private ones.
+Sites that require a secure connection (HSTS or key pinning, `ERROR_BAD_HSTS_CERT`), other TLS
+failures (protocol, cipher, revoked certificates), HTTPS-only refusals and Safe Browsing blocks
+offer no way past. ⚙ "Clear certificate exceptions" forgets them all: GeckoView's
+`StorageController` has no flag for them short of clearing everything, so the built-in
+extension does it through a privileged experiment API (`extension/certs/api.js`, allowed only
+to built-in extensions), which calls Gecko's certificate override service as Firefox's own
+data clearing does, and drops open connections.
+
 Mozilla ships a GeckoView release every four weeks; keeping the version in
 `gradle/libs.versions.toml` current is the main security task.
 
@@ -231,6 +250,8 @@ normal one). MobileDesk writes nothing from them either:
   history, and the address bar still suggests existing bookmarks and history;
 - zoom levels and closed tabs (Ctrl+Shift+T) are kept in memory and go with the window;
 - DRM is asked for each time; other site permissions are refused as in normal windows;
+- certificate exceptions ("Accept the Risk and Continue") are temporary and go with the last
+  private tab;
 - extensions are off in private windows unless allowed there (⚙ → Extensions → "Allow in
   private windows"); uBlock Origin is allowed, once, and can be turned off like any other;
 - links from other apps open in a normal window.

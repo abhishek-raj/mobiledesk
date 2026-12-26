@@ -1,11 +1,32 @@
 {
   "manifest_version": 2,
   "name": "MobileDesk browser support",
-  "description": "MobileDesk's browser support: opens links in new tabs on middle-click and Ctrl+click, zooms pages, copies and pastes, and shows the address of the link under the pointer, as desktop browsers do.",
-  "version": "1.10",
+  "description": "MobileDesk's browser support: opens links in new tabs on middle-click and Ctrl+click, zooms pages, copies and pastes, shows the address of the link under the pointer, as desktop browsers do, and clears certificate exceptions.",
+  "version": "1.11",
   "browser_specific_settings": {
     "gecko": {
       "id": "browser@mobiledesk.rajab.dev"
+    }
+  },
+  "background": {
+    "scripts": [
+      "background.js"
+    ]
+  },
+  "experiment_apis": {
+    "mobiledeskCerts": {
+      "schema": "certs/schema.json",
+      "parent": {
+        "scopes": [
+          "addon_parent"
+        ],
+        "script": "certs/api.js",
+        "paths": [
+          [
+            "mobiledeskCerts"
+          ]
+        ]
+      }
     }
   },
   "content_scripts": [

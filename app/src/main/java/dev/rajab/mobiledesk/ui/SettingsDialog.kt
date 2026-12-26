@@ -61,6 +61,8 @@ fun SettingsDialog(
     version: String,
     /** The installed extensions, see [ExtensionsSection]. */
     extensionsSection: @Composable () -> Unit,
+    /** Forgets every certificate exception, then calls back with whether that worked. */
+    onClearCertificateExceptions: ((Boolean) -> Unit) -> Unit,
     onChange: ((DeskSettings) -> DeskSettings) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -198,6 +200,9 @@ fun SettingsDialog(
                 Hint(stringResource(R.string.settings_vibrate_hint))
 
                 HorizontalDivider()
+                CertificateExceptions(onClearCertificateExceptions)
+
+                HorizontalDivider()
                 extensionsSection()
 
                 HorizontalDivider()
@@ -321,6 +326,33 @@ private fun FlowRowButtons(buttons: List<Pair<String, () -> Unit>>, enabled: Boo
             OutlinedButton(onClick = onClick, enabled = enabled) { Text(label) }
         }
     }
+}
+
+/** Clears the sites accepted with "Accept the Risk and Continue", and says how that went. */
+@Composable
+private fun CertificateExceptions(onClear: ((Boolean) -> Unit) -> Unit) {
+    var result by remember { mutableStateOf<Boolean?>(null) }
+    var clearing by remember { mutableStateOf(false) }
+    OutlinedButton(
+        onClick = {
+            clearing = true
+            result = null
+            onClear { ok ->
+                clearing = false
+                result = ok
+            }
+        },
+        enabled = !clearing,
+    ) { Text(stringResource(R.string.settings_clear_cert_exceptions)) }
+    Hint(
+        stringResource(
+            when (result) {
+                true -> R.string.settings_clear_cert_exceptions_done
+                false -> R.string.settings_clear_cert_exceptions_failed
+                null -> R.string.settings_clear_cert_exceptions_hint
+            },
+        ),
+    )
 }
 
 /** Offers to make MobileDesk the default browser, through Android's role request, until it is. */

@@ -120,6 +120,7 @@ fun DeskScreen(container: AppContainer, version: String) {
             automaticWidth = container.host.areaWidth?.let(PageSize::nearestWidth),
             version = version,
             extensionsSection = { ExtensionsSection(container.browser.extensions, onTabOpened = { showSettings = false }) },
+            onClearCertificateExceptions = container.browser::clearCertificateExceptions,
             onChange = container.settingsRepository::update,
             onDismiss = { showSettings = false },
         )

@@ -111,6 +111,11 @@ class BrowserController(private val context: Context) : TabbedWindow.Controller 
 
     override fun onPlacesRequest(request: JSONObject, private: Boolean): GeckoResult<Any> = placesBridge.handle(request, private)
 
+    private val certExceptions = CertExceptions()
+
+    /** Forgets every "Accept the Risk and Continue" answer; [onDone] gets whether that worked. */
+    fun clearCertificateExceptions(onDone: (Boolean) -> Unit) = certExceptions.clear(onDone)
+
     override val downloads = BrowserDownloads(context)
     override val clipboard = BrowserClipboard(context)
     private val zoomStore = ZoomStore(context)
@@ -363,6 +368,15 @@ class BrowserController(private val context: Context) : TabbedWindow.Controller 
                                 BrowserHome.pagesBase?.let { sender.url.startsWith(it) } == true
                             val private = sender.session?.settings?.usePrivateMode == true
                             return if (own && request.optString("type") == "places") placesBridge.handle(request, private) else null
+                        }
+
+                        // The background script's port, for what needs Gecko's privileged side.
+                        override fun onConnect(port: WebExtension.Port) {
+                            if (port.sender.environmentType == WebExtension.MessageSender.ENV_TYPE_EXTENSION &&
+                                port.sender.session == null
+                            ) {
+                                certExceptions.attach(port)
+                            }
                         }
                     },
                     "mobiledesk",

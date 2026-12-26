@@ -263,3 +263,36 @@ of anything that does not.
 70. Force stop and reopen: extensions are still there and as switched, nothing asks again.
 71. The built-in extension still works: middle-click / Ctrl+click a link opens a new tab;
     Ctrl+plus zooms; right-click on the page shows the menu; Ctrl+C/V in a page.
+
+## Certificate errors
+
+72. https://self-signed.badssl.com: "Warning: Potential Security Risk Ahead" naming
+    self-signed.badssl.com, with "Go back" (highlighted) and "Advanced…". Advanced… shows "The
+    certificate isn't trusted because it is self-signed.", Issued to / Issued by
+    "*.badssl.com · BadSSL", the validity dates, "Valid for *.badssl.com, badssl.com", a
+    SHA-256 fingerprint, "Error code: MOZILLA_PKIX_ERROR_SELF_SIGNED_CERT" and "Accept the Risk
+    and Continue". Tab and Enter reach every button. "Go back" returns to the previous page (or
+    a blank page in a fresh tab).
+73. Accept the Risk and Continue: the badssl page loads. Force stop and reopen, then open the
+    address again: it loads without the warning (the exception is kept).
+74. https://expired.badssl.com: the reason is "The certificate expired on <date in 2015>." plus
+    the hint about the phone's clock; error code SEC_ERROR_EXPIRED_CERTIFICATE. Accepting loads
+    it.
+75. https://wrong.host.badssl.com: "The certificate isn't valid for wrong.host.badssl.com. It is
+    only valid for: *.badssl.com, badssl.com."; error code SSL_ERROR_BAD_CERT_DOMAIN. Also
+    https://untrusted-root.badssl.com: "… its issuer is unknown …", SEC_ERROR_UNKNOWN_ISSUER.
+76. HSTS: https://subdomain.preloaded-hsts.badssl.com (its domain is on the HSTS preload list
+    and the certificate does not cover it): "Did Not Connect: Potential Security Issue", "…
+    requires a secure connection … You can't add an exception …"; Advanced… shows the details
+    but no Accept button.
+77. Other TLS failures keep the plain "Secure connection failed" page with no way past, e.g.
+    https://rc4.badssl.com or https://tls-v1-0.badssl.com:1010 (old protocol or cipher); with
+    https://revoked.badssl.com, when Gecko reports the revocation, Advanced… says "The
+    certificate has been revoked …" (SEC_ERROR_REVOKED_CERTIFICATE) and offers no Accept.
+78. Private window (Ctrl+Shift+P): accept the risk on https://self-signed.badssl.com/ after
+    first clearing exceptions (step 79) so it isn't already accepted: it loads. It still warns in
+    a normal window. Close all private windows, open a new one: it warns again.
+79. ⚙ → "Clear certificate exceptions": the hint changes to "Certificate exceptions cleared."
+    Reloading https://self-signed.badssl.com and https://expired.badssl.com shows the warning
+    again. Right after the app starts (before the browser is ready) it may say "Couldn't clear
+    … yet"; pressing it again a moment later works.
