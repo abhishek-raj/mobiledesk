@@ -243,8 +243,9 @@ extension does it through a privileged experiment API (`extension/certs/api.js`,
 to built-in extensions), which calls Gecko's certificate override service as Firefox's own
 data clearing does, and drops open connections.
 
-Mozilla ships a GeckoView release every four weeks; keeping the version in
+Mozilla ships a GeckoView release every four weeks, with fixes in between; keeping the version in
 `gradle/libs.versions.toml` current is the main security task.
+[Dependabot](.github/dependabot.yml) opens a pull request for each new version.
 
 ## Privacy
 
