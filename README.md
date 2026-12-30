@@ -245,7 +245,8 @@ data clearing does, and drops open connections.
 
 Mozilla ships a GeckoView release every four weeks, with fixes in between; keeping the version in
 `gradle/libs.versions.toml` current is the main security task.
-[Dependabot](.github/dependabot.yml) opens a pull request for each new version.
+[A daily workflow](.github/workflows/geckoview.yml) opens a pull request for each new version, and
+[Dependabot](.github/dependabot.yml) does so for the other libraries.
 
 ## Privacy
 
