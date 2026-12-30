@@ -141,9 +141,18 @@ Code layout (`app/src/main/java/dev/rajab/mobiledesk`):
 
 ## Build and install
 
-Every push is built by [GitHub Actions](.github/workflows/build.yml): the unit tests run and
-the debug APK is attached to the run. It needs SDK platform `android-37.2`; GeckoView is the
-arm64-only build, so the app runs on arm64 phones (Android 10 or newer).
+Download `mobiledesk-VERSION.apk` from
+[Releases](https://github.com/abhishek-raj/mobiledesk/releases). It runs on arm64 phones
+(Android 10 or newer), because GeckoView is the arm64-only build. Releases all have the same
+signature, so a newer one installs over an older one and keeps its tabs and settings.
+
+To publish one, raise `versionCode` and `versionName` in `app/build.gradle.kts`, commit, then
+push a tag with the same version: `git tag v0.1.0 && git push origin v0.1.0`.
+[GitHub Actions](.github/workflows/release.yml) builds, tests, signs and publishes it.
+
+Every push is also [built and tested](.github/workflows/build.yml), with the debug APK attached
+to the run. Debug APKs have a different throwaway signature each time and cannot replace a
+release. Building needs SDK platform `android-37.2`.
 
 ```bash
 ./gradlew testDebugUnitTest assembleDebug   # app/build/outputs/apk/debug/app-debug.apk
